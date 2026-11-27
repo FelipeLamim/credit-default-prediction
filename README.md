@@ -74,8 +74,4 @@ conforme a implementação avançar.
 ## Autores
 
 - Felipe Santos
-- [Nome do colega]
-
-## Status
-
-Planejamento e implementação inicial.
+- Felipe Capovilla
