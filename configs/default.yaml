@@ -1,0 +1,29 @@
+# Configuração compartilhada pelos experimentos.
+# Qualquer alteração aqui muda resultados: registrar no relatório.
+
+seed: 42
+
+data:
+  # Arquivo original da UCI (id 350), versionado em data/raw/; url só documenta a origem.
+  raw_file: "data/raw/default of credit card clients.xls"
+  url: "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip"
+  sha256: "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+
+split:
+  # Estratificado pelo alvo; os índices ficam em data/splits/ e são versionados
+  # para que todos os modelos usem exatamente as mesmas partições.
+  train: 0.60
+  val: 0.20
+  test: 0.20
+  file: "data/splits/splits_seed42.csv"
+
+costs:
+  # Hipótese do experimento: deixar passar um inadimplente (FN) custa 5x
+  # mais do que sinalizar um bom pagador (FP).
+  false_negative: 5.0
+  false_positive: 1.0
+
+sanity_gate:
+  max_baseline_score: 0.92   # acurácia, F1 e ROC-AUC do baseline linear devem ficar <= 0.92
+  min_samples: 1000
+  min_features: 8

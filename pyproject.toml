@@ -1,0 +1,28 @@
+[project]
+name = "credit-default"
+version = "0.1.0"
+description = "MC846 (UNICAMP) — previsão de inadimplência de cartão de crédito: premissas, ensembles, calibração e decisão."
+readme = "README.md"
+authors = [
+    { name = "Felipe Santos" },
+    { name = "Felipe Capovilla" },
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "python-calamine>=0.10.0",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+notebooks = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+]

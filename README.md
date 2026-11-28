@@ -21,8 +21,8 @@ Default of Credit Card Clients — UCI Machine Learning Repository.
 - Alvo: inadimplência no mês seguinte.
 - A coluna de identificação não será utilizada como atributo.
 
-A adoção definitiva da base depende da aprovação nos critérios
-de sanidade e não trivialidade estabelecidos no enunciado.
+A base foi aprovada no gate de sanidade (ver abaixo); a confirmação
+com o notebook de apoio do professor ainda está pendente.
 
 Fonte: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
 
@@ -53,23 +53,63 @@ Fonte: https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
 As hipóteses sobre o desempenho dos modelos serão registradas
 antes dos experimentos com ensembles.
 
-## Organização prevista
+## Estrutura do repositório
 
-- `src/`: preparação dos dados, treinamento e avaliação.
-- `configs/`: configurações dos experimentos.
-- `notebooks/`: exploração e verificações auxiliares.
-- `results/`: métricas e resultados exportados.
-- `figures/`: gráficos utilizados no relatório.
-- `report/`: arquivos do relatório.
-- `README.md`: documentação e instruções de reprodução.
+```
+configs/default.yaml        semente, frações de divisão, custos e limites do gate
+data/raw/                   arquivo original da UCI (conferido por SHA-256)
+data/splits/                índices treino/validação/teste versionados (seed 42)
+src/main.py                 ponto de entrada e etapas do pipeline
+src/credit_default/
+  config.py                 caminhos, leitura do YAML e fixação de sementes
+  data.py                   carregamento da base e grupos de atributos
+  splits.py                 geração e leitura das partições compartilhadas
+  metrics.py                AP, ROC-AUC, F1, precisão, recall, custo e limiar de Bayes
+  sanity.py                 checagens de dados e gate de sanidade
+notebooks/                  exploração e verificações auxiliares
+results/                    métricas exportadas (JSON/CSV)
+figures/                    gráficos usados no relatório
+report/                     arquivos do relatório
+```
+
+Todos os modelos devem obter os dados por `load_dataset()` e as partições por
+`get_partitions()`, nunca re-sorteando a divisão.
 
 ## Ambiente e reprodução
 
-O ambiente será gerenciado com uv, com versão do Python e
-dependências fixadas.
+O ambiente é gerenciado com [uv](https://docs.astral.sh/uv/): Python fixado em
+`.python-version` (3.12) e dependências exatas em `uv.lock`.
 
-As instruções completas de instalação e execução serão adicionadas
-conforme a implementação avançar.
+```bash
+# 1. Sincronizar o ambiente com o lockfile determinístico
+uv sync
+
+# 2. Executar o pipeline principal (todas as etapas)
+uv run python src/main.py
+#    ou uma etapa específica:
+uv run python src/main.py prepare   # confere a base e gera/valida as partições
+uv run python src/main.py sanity    # checagens de dados + gate de sanidade
+
+# 3. (Opcional) Notebooks de apoio
+uv run --with jupyter jupyter lab
+```
+
+### Gate de sanidade
+
+Resultado em `results/sanity_gate.json` (baseline ajustado no treino e avaliado
+na validação):
+
+| Critério | Valor | Limite |
+|---|---|---|
+| N | 30.000 | ≥ 1.000 |
+| d | 23 | ≥ 8 |
+| Acurácia da logística ingênua | 0,803 | ≤ 0,92 |
+| F1 da logística ingênua | 0,337 | ≤ 0,92 |
+| ROC-AUC da logística ingênua | 0,703 | ≤ 0,92 |
+
+Achados a tratar no pré-processamento: códigos não documentados em `EDUCATION`
+(0, 5, 6) e `MARRIAGE` (0), 35 linhas duplicadas, `PAY_*` com valores −2 e 0
+não descritos na documentação original e 1.930 clientes com fatura negativa.
 
 ## Autores
 
