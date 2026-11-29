@@ -29,6 +29,18 @@ def expected_cost(y_true: np.ndarray, y_pred: np.ndarray, cost_fn: float, cost_f
     return float((fn * cost_fn + fp * cost_fp) / len(y_true))
 
 
+def ap_interval(y_true, proba, seed: int, rounds: int = 1000) -> tuple[float, float]:
+    """Intervalo de 95% para a AP por bootstrap das amostras avaliadas."""
+    y_true, proba = np.asarray(y_true), np.asarray(proba)
+    rng = np.random.default_rng(seed)
+    scores = []
+    for _ in range(rounds):
+        idx = rng.integers(0, len(y_true), len(y_true))
+        scores.append(average_precision_score(y_true[idx], proba[idx]))
+    low, high = np.percentile(scores, [2.5, 97.5])
+    return float(low), float(high)
+
+
 def evaluate(
     y_true: np.ndarray,
     proba: np.ndarray,

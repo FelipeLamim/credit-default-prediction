@@ -1,0 +1,19 @@
+\section{Formalismo teórico e premissas dos modelos}
+\label{sec:teoria}
+
+Comparamos regressão logística regularizada, árvore de decisão (CART), SVM e dois ensembles de árvores.
+
+\pendente{logística (premissa $Y \mid X \sim \text{Bernoulli}(\sigma(\beta^\top x))$, regularização como MAP), CART e SVM (margem máxima, perda \emph{hinge}, calibração a posteriori), com a adequação de cada um a estes dados.}
+
+\paragraph{Random Forest.} Uma árvore CART aproxima $\eta(x)$ por uma função constante por partes, $T(x) = \sum_m c_m \mathbf{1}\{x \in R_m\}$, com regiões obtidas por divisões ortogonais gulosas que reduzem a impureza de Gini. Árvores profundas têm viés baixo, mas são instáveis: alta variância. O Random Forest~\cite{breiman2001} faz a média de $B$ árvores, cada uma ajustada em uma amostra bootstrap e sorteando \texttt{max\_features} atributos por nó. Se cada árvore aleatorizada tem variância $\sigma^2$ e correlação $\rho$ entre pares,
+\begin{equation}
+\operatorname{Var}\big[\hat f_{RF}(x)\big] = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2,
+\label{eq:rf}
+\end{equation}
+e o viés é o de uma árvore aleatorizada. Logo: (i) o RF ganha por \emph{redução de variância}; (ii) aumentar $B$ não sobreajusta, e o erro estabiliza em $\rho\sigma^2$; (iii) reduzir \texttt{max\_features} diminui $\rho$, mas enfraquece cada árvore, o que exige um compromisso. As probabilidades são médias de frequências nas folhas, não estimativas de máxima verossimilhança, e precisam de verificação de calibração.
+
+\paragraph{Gradient Boosting.} O Gradient Boosting~\cite{friedman2001} ajusta um modelo aditivo $F_M(x) = F_0 + \eta \sum_{m=1}^{M} h_m(x)$, com $p(x) = \sigma(F_M(x))$, minimizando a deviance binomial $L(y, F) = -[yF - \log(1 + e^F)]$, que é o negativo da log-verossimilhança Bernoulli. É a mesma premissa e a mesma ligação logit da regressão logística, com o preditor linear trocado por uma soma de árvores. Cada árvore rasa $h_m$ é ajustada aos pseudo-resíduos $y_i - p_{m-1}(x_i)$ (descida de gradiente funcional); $\eta$ encolhe cada passo e \texttt{subsample} $< 1$ aleatoriza o ajuste~\cite{friedman2002}. Árvores rasas têm viés alto e variância baixa; o boosting reduz o \emph{viés}. A profundidade $d$ limita a ordem das interações ($d = 1$ é um modelo aditivo), e aumentar $M$ acaba sobreajustando: $M$ e $\eta$ regularizam em conjunto~\cite{esl}.
+
+\paragraph{Adequação ao problema.} Os dados favorecem \emph{a priori} as árvores. No treino, a inadimplência é de 12--17\% para \texttt{PAY\_0} entre $-2$ e $0$, 33,5\% com 1 mês de atraso e 69,7\% com 2 meses: um degrau, não uma relação linear no logit do código, que uma partição por limiares representa diretamente. Árvores também são invariantes a transformações monótonas (caudas longas e escalas heterogêneas dispensam tratamento) e capturam interações sem especificá-las; a colinearidade das faturas não prejudica a predição, mas divide a importância entre atributos correlacionados. Entre os ensembles, o GB otimiza diretamente a verossimilhança Bernoulli, o que favorece a calibração; o RF tende a ser mais robusto a ruído.
+
+\paragraph{Registro prévio de hipótese.} Antes dos experimentos com ensembles, a equipe registrou: (1) a árvore individual profunda é dominada por variância, e modelos lineares e árvores rasas por viés de aproximação, dada a não linearidade dos \texttt{PAY\_*}; (2) os ensembles devem superar os modelos de referência na AP de validação, o RF reduzindo a variância e o boosting o viés (o registro não especificou qual família ganharia mais); (3) a hipótese é refutada se os ensembles não melhorarem a AP de validação em relação à logística e à árvore individual. Como uma melhora isolada não comprova o mecanismo, a redução de variância ou de viés será medida diretamente, considerando a incerteza.

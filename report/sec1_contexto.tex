@@ -1,0 +1,25 @@
+\section{Contextualização do problema e sanidade dos dados}
+\label{sec:contexto}
+
+Usamos a base \emph{Default of Credit Card Clients} (UCI, id 350)~\cite{yeh2009}: clientes de um emissor de cartões de Taiwan observados de abril a setembro de 2005. A pergunta é qual a probabilidade de um cliente ficar inadimplente no mês seguinte, para priorizar ações preventivas (cobrança, revisão de limite).
+
+Sejam $\mathbf{X} \in \mathbb{R}^{N \times d}$, com $N = 30\,000$ e $d = 23$, e $\mathbf{y} \in \{0,1\}^N$, com $y_i = 1$ para inadimplência. Estimamos $\eta(x) = P(Y = 1 \mid X = x)$ por $\hat f$ e decidimos $\delta_t(x) = \mathbf{1}\{\hat f(x) \ge t\}$. Como hipótese do experimento, um falso negativo custa $C_{FN} = 5$ e um falso positivo $C_{FP} = 1$; o objetivo é minimizar o risco $R(\delta) = C_{FN} P(\delta = 0, Y = 1) + C_{FP} P(\delta = 1, Y = 0)$, cujo minimizador, para probabilidades calibradas, é o limiar de Bayes $t^\ast = C_{FP}/(C_{FP} + C_{FN}) = 1/6$.
+
+\paragraph{Variáveis e sanidade.} Os atributos são \texttt{LIMIT\_BAL} (limite, contínuo), \texttt{SEX}, \texttt{EDUCATION}, \texttt{MARRIAGE} (categóricos), \texttt{AGE}, \texttt{PAY\_0}, \texttt{PAY\_2--6} (ordinais: $-2$ a $0$ sem atraso, $1$ a $8$ meses de atraso, de setembro a abril), \texttt{BILL\_AMT1--6} e \texttt{PAY\_AMT1--6} (fatura e valor pago, contínuos); a coluna \texttt{ID} foi descartada. Não há valores faltantes; há 35 linhas duplicadas (0,1\%, mantidas), códigos não documentados em \texttt{EDUCATION} (345 clientes) e \texttt{MARRIAGE} (54) e 1\,930 faturas negativas (saldo credor), mantidos nos modelos de árvore. Os valores monetários têm caudas longas (assimetria de 14,7 em \texttt{PAY\_AMT1}), as faturas são fortemente colineares (correlação de 0,80 a 0,95) e os \texttt{PAY\_*} também (0,47 a 0,82). O alvo é desbalanceado: 22,1\% de inadimplentes.
+
+\paragraph{Métrica e linha de base.} Com 22\% de positivos, a acurácia é pouco informativa. A métrica principal é a \emph{Average Precision} (AP), que resume a curva precisão--revocação; a AP de um classificador aleatório é a prevalência. Reportamos também ROC-AUC, F1, precisão, revocação e matriz de confusão. A Tabela~\ref{tab:gate} mostra que a logística ingênua fica bem abaixo de 0,92, de modo que a base passa no teste de sanidade ($N \ge 1\,000$, $d \ge 8$).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Linhas de base na validação (ajustadas no treino).}
+\label{tab:gate}
+\begin{tabular}{lccccc}
+\toprule
+Modelo & AP & ROC-AUC & Acurácia & F1 & Revocação \\
+\midrule
+Classe majoritária & 0,221 & 0,500 & 0,779 & 0,000 & 0,000 \\
+Logística ingênua (padronizada, sem ajuste) & 0,478 & 0,703 & 0,803 & 0,337 & 0,226 \\
+\bottomrule
+\end{tabular}
+\end{table}

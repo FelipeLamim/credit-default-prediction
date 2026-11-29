@@ -1,0 +1,65 @@
+\section{Modelagem, ensembles e decomposição do erro}
+\label{sec:ensembles}
+
+\pendente{modelos base (logística, árvore, SVM): ajuste, curvas de validação, diagnóstico de sub/sobreajuste e AP de validação.}
+
+\paragraph{Ajuste.} A Tabela~\ref{tab:ens} resume as melhores configurações. As 20 configurações do RF ficaram entre 0,519 e 0,535 de AP de validação, e as do GB entre 0,523 e 0,542 (exceto uma configuração extrema, $\eta = 0{,}2$, $M = 500$, $d = 5$, que sobreajustou: 0,489). Os dois ensembles superam a logística ingênua em cerca de 0,06, o dobro da semi-largura dos intervalos; a diferença entre eles (0,008) está dentro da incerteza. Por serem a melhor de 20 configurações na própria validação, essas AP são levemente otimistas. No limiar 0,5, os dois deixam passar cerca de dois terços dos inadimplentes, o que motiva o limiar por custos.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Melhores configurações na validação; métricas de limiar em $t = 0{,}5$, IC de 95\% por bootstrap.}
+\label{tab:ens}
+\begin{tabular}{l>{\centering\arraybackslash}p{5.4cm}>{\centering\arraybackslash}p{5.4cm}}
+\toprule
+ & Random Forest & Gradient Boosting \\
+\midrule
+Hiperparâmetros & $B = 100$, prof. 10, folha 10, \texttt{max\_feat.} 0,3 & $M = 300$, $\eta = 0{,}03$, prof. 3, \texttt{subs.} 0,7, folha 10 \\
+AP (IC 95\%) & 0,535 [0,507; 0,565] & 0,542 [0,514; 0,571] \\
+ROC-AUC / F1 & 0,777 / 0,432 & 0,776 / 0,444 \\
+Precisão / revocação & 0,653 / 0,323 & 0,650 / 0,338 \\
+VN / FP / FN / VP & 4\,445 / 228 / 898 / 429 & 4\,432 / 241 / 879 / 448 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensibilidade do RF.} Uma única árvore aleatorizada tem AP 0,445; com 5 árvores, 0,518; a partir de 50--100 árvores a AP estabiliza entre 0,533 e 0,535, sem queda até 500 (Figura~\ref{fig:sens}, acima). É o previsto pela Eq.~\eqref{eq:rf}: a média elimina o termo $(1-\rho)\sigma^2/B$ e o erro converge para $\rho\sigma^2$, sem sobreajuste. Na profundidade, a AP de treino cresce de 0,54 para 0,80, enquanto a de validação sobe de 0,509 (profundidade 2) para cerca de 0,535 e fica praticamente plana entre 4 e 30: a média das árvores absorve a variância extra das árvores profundas.
+
+\paragraph{Sensibilidade do GB.} Com $\eta = 0{,}3$, a AP de validação atinge 0,532 em 40 iterações e cai para 0,473 em 1\,000, enquanto a de treino chega a 0,94; com $\eta = 0{,}1$, o pico é 0,540 em 100 iterações. Com $\eta = 0{,}05$ e $0{,}01$ a queda é lenta ou ainda não começou em 1\,000 iterações. Ao contrário do RF, mais iterações aumentam a complexidade e, a partir de um ponto aproximadamente inversamente proporcional a $\eta$, a variância. Na profundidade, o resultado mais informativo é o de $d = 1$: um modelo \emph{aditivo}, sem interações, já atinge 0,524, cerca de 72\% do ganho do melhor GB ($d = 3$, 0,542) sobre a logística ingênua (0,478). O ganho vem principalmente de efeitos principais não lineares, como o degrau em \texttt{PAY\_0}; interações de ordem 2--3 acrescentam pouco (0,018), e $d = 8$ volta a perder (0,528).
+
+\begin{figure}[H]
+\centering
+\figura{random_forest_sensitivity.png}{0.8\linewidth}\\[2pt]
+\figura{gradient_boosting_sensitivity.png}{0.8\linewidth}
+\caption{AP de treino e validação. Acima: RF por número de árvores (escala log) e profundidade. Abaixo: GB por iterações para quatro valores de $\eta$ (tracejado = treino) e por profundidade.}
+\label{fig:sens}
+\end{figure}
+
+\paragraph{Decomposição viés--variância.} Para medir o mecanismo, reajustamos cada modelo nas mesmas $B' = 20$ reamostragens bootstrap do treino e decompusemos o Brier na validação:
+\begin{equation}
+\overline{\text{Brier}} = \underbrace{\tfrac{1}{n}\textstyle\sum_i (\bar p_i - y_i)^2 - \bar v / B'}_{\text{viés}^2 + \text{ruído}} + \underbrace{\tfrac{1}{n}\textstyle\sum_i v_i}_{\bar v = \text{variância}},
+\end{equation}
+em que $\bar p_i$ e $v_i$ são a média e a variância amostral das previsões para o cliente $i$, e $\bar v/B'$ corrige o uso de apenas $B'$ ajustes. O ruído é comum a todos os modelos, de modo que diferenças no primeiro termo refletem diferenças de viés. Cada ensemble é comparado ao seu estimador base: uma árvore aleatorizada do próprio RF e uma árvore rasa com a profundidade do GB (aproximação do aprendiz fraco).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Decomposição do Brier na validação (20 reamostragens bootstrap do treino).}
+\label{tab:bv}
+\begin{tabular}{lccc}
+\toprule
+Modelo & Viés$^2$ + ruído & Variância & Brier \\
+\midrule
+Árvore do RF (profundidade 10) & 0,1388 & 0,0242 & 0,1630 \\
+Random Forest & 0,1378 & 0,0011 & 0,1389 \\
+Árvore rasa (profundidade 3) & 0,1418 & 0,0016 & 0,1434 \\
+Gradient Boosting & 0,1372 & 0,0009 & 0,1381 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:bv} separa os dois mecanismos. O RF reduz a variância da árvore em 95\% (0,0242 para 0,0011) e praticamente não altera o viés ($-0{,}001$), exatamente como prevê a Eq.~\eqref{eq:rf}. O GB reduz o viés$^2$ + ruído da árvore rasa de 0,1418 para 0,1372, a maior redução de viés da tabela. O item~1 da hipótese só se confirma em termos relativos: a árvore individual tem a maior variância (15\% do seu Brier), mas mesmo nela o erro é dominado por viés$^2$ + ruído. Nos ensembles, a variância fica abaixo de 1\% do erro e RF e GB chegam ao mesmo patamar por caminhos opostos, o que é compatível com um limite informacional dos atributos, mas não o demonstra, já que ruído e viés comum não são separáveis.
+
+\paragraph{O ensemble melhorou? Por quê?} Parcialmente confirmado. Os dois ensembles superam seus estimadores base e a logística ingênua, pelos mecanismos previstos, medidos diretamente e não apenas inferidos do desempenho. Restam três ressalvas: o critério de falseamento exige a comparação com a logística regularizada ajustada, que, com os \texttt{PAY\_*} codificados por categoria, pode alcançar os ensembles, já que o ganho é sobretudo de efeitos principais; RF e GB não se distinguem dentro da incerteza; e o registro prévio não indicou qual família ganharia mais.
+
+\pendente{AP de validação da logística regularizada e da árvore ajustadas, para fechar o critério de falseamento.}

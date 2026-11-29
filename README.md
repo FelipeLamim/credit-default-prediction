@@ -66,6 +66,7 @@ src/credit_default/
   splits.py                 geração e leitura das partições compartilhadas
   metrics.py                AP, ROC-AUC, F1, precisão, recall, custo e limiar de Bayes
   sanity.py                 checagens de dados e gate de sanidade
+  ensembles.py              Random Forest e Gradient Boosting
 notebooks/                  exploração e verificações auxiliares
 results/                    métricas exportadas (JSON/CSV)
 figures/                    gráficos usados no relatório
@@ -89,6 +90,7 @@ uv run python src/main.py
 #    ou uma etapa específica:
 uv run python src/main.py prepare   # confere a base e gera/valida as partições
 uv run python src/main.py sanity    # checagens de dados + gate de sanidade
+uv run python src/main.py ensembles # RF e GB: busca, sensibilidade, viés-variância, MDI/MDA, PDP (~8 min)
 
 # 3. (Opcional) Notebooks de apoio
 uv run --with jupyter jupyter lab

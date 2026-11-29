@@ -1,0 +1,48 @@
+\section{Resultados, calibração, decisão e interpretabilidade}
+\label{sec:resultados}
+
+\pendente{tabela de todos os modelos no teste (usado uma única vez), curvas ROC e precisão--revocação com IC; diagrama de confiabilidade e calibração a posteriori; custo esperado no limiar de Bayes $t^\ast = 1/6$ contra $t = 0{,}5$.}
+
+\subsection{Interpretabilidade dos ensembles}
+\label{sec:interp}
+
+A importância por impureza (MDI) soma a redução de Gini de cada atributo nas divisões, no treino. A importância por permutação (MDA) mede a queda média de AP na validação quando a coluna é embaralhada (10 repetições), ou seja, a dependência fora da amostra (Tabela~\ref{tab:imp}).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Seleção de atributos: MDI (treino), MDA (queda de AP na validação) e posições nos dois rankings (MDI / MDA).}
+\label{tab:imp}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Random Forest} & \multicolumn{3}{c}{Gradient Boosting} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Atributo & MDI & MDA & Posições & MDI & MDA & Posições \\
+\midrule
+\texttt{PAY\_0} & 0,293 & 0,162 & 1 / 1 & 0,584 & 0,165 & 1 / 1 \\
+\texttt{LIMIT\_BAL} & 0,041 & 0,007 & 5 / 4 & 0,031 & 0,012 & 5 / 2 \\
+\texttt{BILL\_AMT1} & 0,033 & 0,008 & 8 / 3 & 0,033 & 0,011 & 4 / 3 \\
+\texttt{PAY\_2} & 0,122 & 0,022 & 2 / 2 & 0,067 & 0,006 & 2 / 8 \\
+\texttt{PAY\_3} & 0,068 & 0,006 & 3 / 5 & 0,037 & 0,006 & 3 / 7 \\
+\texttt{BILL\_AMT2--6} (soma) & 0,119 & 0,001 & 12--18 / 16--23 & 0,047 & 0,005 & 15--21 / 18--23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{PAY\_0}, o atraso do mês mais recente, domina nos dois critérios e nos dois modelos: permutá-lo derruba a AP em cerca de 0,16. As divergências são as esperadas. As faturas \texttt{BILL\_AMT2--6} somam 0,119 de MDI no RF, quase o mesmo que \texttt{PAY\_2}, mas têm MDA praticamente nula; isso combina o viés da MDI a favor de atributos contínuos com muitos pontos de corte~\cite{strobl2007} e a redundância com \texttt{BILL\_AMT1} (correlação de até 0,95), que só a permutação em grupo separaria. Já os atrasos anteriores \texttt{PAY\_2--3} têm MDI alta e MDA baixa, sobretudo no GB, porque estão correlacionados com \texttt{PAY\_0}: embaralhar um deles deixa a informação nos demais, ou seja, são redundantes, não irrelevantes. Abaixo da segunda posição, as MDA (0,003 a 0,012, com desvios de 0,001 a 0,004) não distinguem as posições de 3 a 12. Atributos demográficos têm importância próxima de zero.
+
+\begin{figure}[H]
+\centering
+\figura{gradient_boosting_pdp.png}{0.75\linewidth}
+\caption{Dependência parcial do GB (probabilidade média de inadimplência) para os dois atributos de maior MDA; \texttt{LIMIT\_BAL} e \texttt{BILL\_AMT1} estão praticamente empatados ($0{,}0120 \pm 0{,}0032$ e $0{,}0115 \pm 0{,}0035$). Marcas no eixo: decis da validação.}
+\label{fig:pdp}
+\end{figure}
+
+A dependência parcial do GB (Figura~\ref{fig:pdp}) mostra um \textbf{degrau} em \texttt{PAY\_0}: cerca de 0,18 entre $-2$ e $0$, 0,23 com 1 mês de atraso e 0,58 com 2 meses, com uma leve queda nos códigos raros a partir de 5 (65 clientes na base). \texttt{LIMIT\_BAL} tem efeito \textbf{decrescente com saturação}, de 0,28 para limites baixos a 0,19 a partir de cerca de 300 mil NT\$. No RF, os dois atributos de maior MDA são \texttt{PAY\_0} e \texttt{PAY\_2}, com o mesmo degrau (0,18 para 0,56 e 0,21 para 0,33). Como a dependência parcial supõe independência entre atributos, combinações irreais de atrasos (por exemplo, \texttt{PAY\_0} $= 8$ com \texttt{PAY\_2} $= -2$) entram na média.
+
+Um termo linear em \texttt{PAY\_0} impõe o mesmo efeito por unidade de código, subestimando o salto entre 1 e 2 meses; junto com o GB aditivo ($d = 1$), isso indica que a desvantagem da logística ingênua está na forma funcional dos efeitos principais.
+
+\pendente{contraste com os coeficientes $\hat\beta$ da logística regularizada e efeito da codificação por categoria dos \texttt{PAY\_*}.}
+
+\paragraph{Trade-offs.} Os ensembles são baratos: o RF treina em 0,2\,s (24 núcleos) e o GB em 6,7\,s, e ambos predizem 6\,000 clientes em cerca de 0,01\,s (em lote). O custo real é a interpretabilidade: em crédito, a decisão precisa ser justificável, e centenas de árvores não dão um coeficiente por atributo. MDA e dependência parcial mitigam isso ao mostrar que o modelo usa comportamento de pagamento, com efeitos aproximadamente monotônicos, e não atributos demográficos. Se o ganho sobre a logística ajustada for pequeno, ela é a escolha mais defensável; se for substancial, o GB raso é um meio-termo, com interações de baixa ordem e a mesma verossimilhança.

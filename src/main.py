@@ -1,9 +1,11 @@
 """Pipeline principal: ``uv run python src/main.py [etapa]``.
 
 Etapas:
-  prepare  confere a base e gera os índices de treino/validação/teste
-  sanity   checagens de dados e gate de sanidade (baseline na validação)
-  all      executa todas as etapas em ordem (padrão)
+  prepare    confere a base e gera os índices de treino/validação/teste
+  sanity     checagens de dados e gate de sanidade (baseline na validação)
+  ensembles  Random Forest e Gradient Boosting: ajuste, sensibilidade,
+             viés-variância, importâncias e dependência parcial
+  all        executa todas as etapas em ordem (padrão)
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import argparse
 
 from credit_default.config import DEFAULT_CONFIG, load_config, resolve, set_seed
 from credit_default.data import load_dataset
+from credit_default.ensembles import run_ensembles
 from credit_default.sanity import run_sanity_gate
 from credit_default.splits import make_splits, save_splits
 
@@ -33,6 +36,7 @@ def prepare(cfg: dict, force: bool = False) -> None:
 STAGES = {
     "prepare": lambda cfg, args: prepare(cfg, force=args.force),
     "sanity": lambda cfg, args: run_sanity_gate(cfg),
+    "ensembles": lambda cfg, args: run_ensembles(cfg),
 }
 
 

@@ -1,0 +1,12 @@
+\section{Protocolo experimental}
+\label{sec:protocolo}
+
+\paragraph{Particionamento.} Divisão única e estratificada em treino (60\%), validação (20\%) e teste (20\%), com semente 42 e 22,1\% de positivos em cada parte. Os índices estão versionados (\texttt{data/splits/splits\_seed42.csv}) e todos os modelos usam as mesmas amostras. Cada linha é um cliente distinto na mesma janela de tempo, então não há dependência temporal ou por grupo. Com $N = 30\,000$, uma validação fixa de 6\,000 clientes dá intervalos de cerca de $\pm 0{,}03$ na AP, e um teste usado uma única vez mantém a avaliação final livre de seleção; por isso não usamos validação cruzada aninhada.
+
+\paragraph{Vazamento.} Todos os atributos são anteriores ao mês do desfecho e nenhum deriva do alvo. As árvores não usam pré-processamento ajustado aos dados; a padronização da logística e do SVM fica em um \emph{pipeline} ajustado só no treino. Seleção de hiperparâmetros, curvas de sensibilidade, decomposição viés--variância e importância por permutação usam apenas treino e validação; o teste fica intocado até a Seção~\ref{sec:resultados}.
+
+\paragraph{Hiperparâmetros.} Busca aleatória com o mesmo orçamento para todos os modelos: 20 configurações, escolhidas pela AP de validação. No RF variamos $B \in \{100, 200, 300, 500\}$, profundidade $\in \{5, 10, 15, 20, \infty\}$, folha mínima $\in \{1, 2, 5, 10, 20\}$ e \texttt{max\_features} $\in \{\sqrt{d}, 0{,}3, 0{,}5\}$, que controlam a variância de cada árvore e a correlação $\rho$. No GB variamos $M \in \{100, 200, 300, 500\}$, $\eta \in \{0{,}01; 0{,}03; 0{,}05; 0{,}1; 0{,}2\}$, profundidade $\in \{2, \ldots, 5\}$, \texttt{subsample} $\in \{0{,}7; 0{,}85; 1\}$ e folha mínima $\in \{1, 10, 50\}$, que controlam o compromisso entre viés e sobreajuste.
+
+\pendente{espaços de busca da logística, da árvore e do SVM; codificação de \texttt{EDUCATION}, \texttt{MARRIAGE} e dos \texttt{PAY\_*} nesses modelos.}
+
+\paragraph{Incerteza e reprodutibilidade.} Os intervalos de 95\% da AP vêm de bootstrap percentil (1\,000 reamostragens). O ambiente é fixado com \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}, Python 3.12), as sementes estão em \texttt{configs/default.yaml}, e todos os números e figuras são gerados por \texttt{uv run python src/main.py}.
