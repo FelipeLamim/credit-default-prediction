@@ -1,0 +1,20 @@
+{
+  "checked_at_utc": "2026-11-30T02:35:23.667728+00:00",
+  "primary_sources": [
+    {
+      "url": "https://scikit-learn.org/stable/modules/permutation_importance.html",
+      "verified": true,
+      "use": "referência separada de MDA, citada na seção 5"
+    },
+    {
+      "url": "https://scikit-learn.org/stable/modules/partial_dependence.html",
+      "verified": true,
+      "use": "referência de PDP mantida com título correspondente"
+    },
+    {
+      "url": "https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients",
+      "verified": true,
+      "use": "atribuição UCI, DOI e indicação CC BY 4.0 em data/README.md"
+    }
+  ]
+}

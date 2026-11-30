@@ -231,3 +231,17 @@ report/*.out
 report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
+
+# Relatório e pacotes são entregues separadamente; histórico Git preservado.
+/report/
+/entregaveis/
+/backups/
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -1,5 +1,6 @@
 """Verificação ponta a ponta dos artefatos efetivamente executados."""
 import json
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
@@ -11,7 +12,7 @@ from credit_default.splits import get_partitions
 from credit_default.metrics import evaluate
 
 
-def verify(cfg):
+def verify(cfg,report_source=None):
     checks=[]
     parts=get_partitions(*load_dataset(cfg),cfg)
     assert {s:len(y) for s,(_,y) in parts.items()}=={'train':18000,'val':6000,'test':6000}
@@ -63,9 +64,23 @@ def verify(cfg):
     assets=json.loads((RESULTS_DIR/'report_assets.json').read_text())
     for group in assets.values():
         for path,sha in group.items():assert digest(PROJECT_ROOT/path)==sha,path
-    for file in (PROJECT_ROOT/'report').glob('*.tex'):
-        text=file.read_text().lower()
-        assert '\\pendente' not in text and 'pendente (felipe' not in text
-    checks.append('generated report assets match hashes; no unfinished report markers')
+    threshold=pd.read_csv(RESULTS_DIR/'threshold_metrics_05.csv').set_index('model')
+    assert set(threshold.index)==set(ALL_MODELS)
+    for name in ALL_MODELS:
+        assert threshold.loc[name,'method']==final.loc[name,'method']
+        assert threshold.loc[name,'threshold']==.5
+        np.testing.assert_allclose(threshold.loc[name,['precision','recall','f1']].astype(float),
+                                   final.loc[name,['precision','recall','f1']].astype(float))
+    checks.append('generated tables/figures match hashes; threshold-0.5 table matches executed results')
+    if report_source is not None:
+        source=Path(report_source).resolve()
+        assert (source/'main.tex').is_file()
+        for group,paths in assets.items():
+            folder='generated' if group=='tables' else 'figures'
+            for path,sha in paths.items():assert digest(source/folder/Path(path).name)==sha,path
+        for file in source.glob('*.tex'):
+            content=file.read_text().lower()
+            assert '\\pendente' not in content and 'pendente (felipe' not in content
+        checks.append('external LaTeX assets match generated outputs; no unfinished markers')
     write_json(RESULTS_DIR/'verification.json',{'passed':True,'checks':checks,'identity':identity(cfg)})
     print('\n'.join('OK: '+c for c in checks))

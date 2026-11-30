@@ -15,8 +15,7 @@ from credit_default.calibration import ALL_MODELS,FAMILIES
 LABELS={'majority':'Majoritária','logistic_naive':'Logística ingênua','logistic':'Logística L1/L2',
         'cart':'CART','svm':'SVM RBF','random_forest':'Random Forest','gradient_boosting':'Gradient Boosting'}
 METHODS={'raw':'original','sigmoid':'sigmoidal','isotonic':'isotônica'}
-REPORT=PROJECT_ROOT/'report'
-GENERATED=REPORT/'generated'
+GENERATED=RESULTS_DIR/'tables'
 
 
 def num(x,d=3):return f'{float(x):.{d}f}'.replace('.',',')
@@ -53,10 +52,10 @@ def reliability(y,p,bins=10):
     return pd.DataFrame(rows)
 
 
-def render(cfg):
+def render(cfg, report_source=None):
     plt.rcParams.update({'font.size':14,'axes.titlesize':14,'axes.labelsize':14,
                          'xtick.labelsize':13,'ytick.labelsize':13,'legend.fontsize':12})
-    GENERATED.mkdir(exist_ok=True);FIGURES_DIR.mkdir(exist_ok=True)
+    GENERATED.mkdir(parents=True,exist_ok=True);FIGURES_DIR.mkdir(exist_ok=True)
     render_ensemble_assets()
     final=pd.read_csv(RESULTS_DIR/'final_metrics.csv').set_index('model')
     intervals=pd.read_csv(RESULTS_DIR/'test_intervals.csv').set_index('model')
@@ -90,7 +89,7 @@ def render(cfg):
         else:
             search=pd.read_csv(RESULTS_DIR/f'{n}_search.csv');r=search.loc[search.ap_val.idxmax()];tr=r.ap_train;va=r.ap_val
         rows.append([LABELS[n],num(tr),num(va),METHODS[frozen['models'][n]['method']]])
-    table('validation_table','Configurações escolhidas pela AP de validação antes da calibração.','tab:validation',
+    table('validation_table','Desempenho na validação e procedimento de calibração selecionado.','tab:validation',
           ['Modelo','AP treino','AP validação','Procedimento probabilístico'],rows,align='lrrl')
     rows=[]
     for n in ALL_MODELS:
@@ -99,6 +98,14 @@ def render(cfg):
         rows.append([LABELS[n],f"{num(r.raw_average_precision)} [{num(raw_ci.low)}; {num(raw_ci.high)}]",num(r.average_precision),num(r.roc_auc),num(r.brier),num(r.log_loss)])
     table('final_table',r'Teste: AP do score original (critério de escolha da família) e AP das probabilidades após seleção de calibração. IC 95\% de AP original por bootstrap fixo (1\,000); demais métricas usam probabilidades escolhidas.','tab:final',
           ['Modelo',r'AP original [IC 95\%]','AP prob.','AUC','Brier','Log loss'],rows)
+    threshold=final.loc[ALL_MODELS,['method','threshold','precision','recall','f1']].reset_index()
+    if not np.allclose(threshold.threshold,.5):
+        raise ValueError('A tabela de classificação exige resultados salvos no limiar 0,5.')
+    threshold.to_csv(RESULTS_DIR/'threshold_metrics_05.csv',index=False)
+    procedure={'majority':'constante 0','logistic_naive':'original (sem calibração)'}
+    table('threshold_table',r'Classificação no teste com limiar $t=0{,}5$ aplicado às probabilidades finais. Classe positiva: inadimplência. Precisão, revocação (recall) e F1 da classe positiva; quando não há predições positivas, a precisão é definida como zero.',
+          'tab:threshold',['Modelo','Procedimento probabilístico','Precisão','Revocação','F1'],
+          [[LABELS[row.model],procedure.get(row.model,METHODS[row.method]),num(row.precision),num(row.recall),num(row.f1)] for row in threshold.itertuples()],align='llrrr')
     rows=[]
     for n in FAMILIES:
         subset=cal[cal.model==n].set_index('method');selected=frozen['models'][n]['method']
@@ -132,7 +139,7 @@ def render(cfg):
         r=paired[((paired.model_a==champ)&(paired.model_b==n))|((paired.model_b==champ)&(paired.model_a==n))].iloc[0]
         d,lo,hi=(r.ap_difference,r.low,r.high) if r.model_a==champ else (-r.ap_difference,-r.high,-r.low)
         rows.append([LABELS[champ]+' $-$ '+LABELS[n],num(d),f'[{num(lo)}; {num(hi)}]'])
-    table('paired_table',r'Diferenças de AP no teste: bootstrap pareado de previsões fixas, 1\,000 reamostragens; análise exploratória sem ajuste de multiplicidade.','tab:paired',
+    table('paired_table',r'Diferenças pareadas de AP das probabilidades finais no teste, após escolha de calibração na validação. IC por 1\,000 reamostragens pareadas, sem ajuste de multiplicidade. Scores originais são comparados no texto.','tab:paired',
           ['Comparação',r'$\Delta$ AP',r'IC 95\%'],rows)
     # Curvas de aprendizado: bandas de um desvio entre subamostras, não IC populacional.
     learning=pd.read_csv(RESULTS_DIR/'learning_curves.csv');valid=pd.read_csv(RESULTS_DIR/'validation_curves.csv')
@@ -153,15 +160,7 @@ def render(cfg):
     savefig(fig,'validation_curves')
     fig,axes=plt.subplots(1,2,figsize=(11,4))
     bands=dict(np.load(PREDICTIONS_DIR/'test_curve_bands.npz'))
-    # Bandas PR com a mesma convenção em degraus de AP, sem interpolação trapezoidal.
-    f=pd.read_csv(PREDICTIONS_DIR/f'{champ}_test.csv');rng=np.random.default_rng(cfg['seed']);samples=[]
-    y_fixed=f.y.to_numpy();p_fixed=f.probability.to_numpy()
-    for _ in range(cfg['execution']['bootstrap_intervals']):
-        idx=rng.integers(0,len(f),len(f));prec,rec,_=precision_recall_curve(y_fixed[idx],p_fixed[idx])
-        positions=np.minimum(np.searchsorted(rec[::-1],bands['grid'],side='left'),len(prec)-1)
-        samples.append(prec[::-1][positions])
-    bands['pr_low']=np.percentile(samples,2.5,axis=0);bands['pr_high']=np.percentile(samples,97.5,axis=0)
-    np.savez_compressed(PREDICTIONS_DIR/'test_curve_bands.npz',**bands)
+    # Bandas já calculadas na avaliação final: renderização não altera previsões/reamostragens.
     for n in ALL_MODELS:
         frame=pd.read_csv(PREDICTIONS_DIR/f'{n}_test.csv');y=frame.y.to_numpy();p=frame.probability.to_numpy()
         fpr,tpr,_=roc_curve(y,p);precision,recall,_=precision_recall_curve(y,p)
@@ -204,10 +203,10 @@ def render(cfg):
     axes[1].bar(pay.level.astype(int).astype(str),pay.contrast_to_reference)
     axes[1].set(xlabel='Código PAY_0',ylabel='Contraste no logit relativo a -1');axes[1].axhline(0,color='k',lw=.6)
     savefig(fig,'logistic_coefficients')
-    target=REPORT/'figures';target.mkdir(exist_ok=True)
-    for path in FIGURES_DIR.glob('*.png'):shutil.copy2(path,target/path.name)
     write_json(RESULTS_DIR/'report_assets.json',{'tables':{str(p.relative_to(PROJECT_ROOT)):digest(p) for p in GENERATED.glob('*.tex')},
-                                             'figures':{str(p.relative_to(PROJECT_ROOT)):digest(p) for p in target.glob('*.png')}})
+                                             'figures':{str(p.relative_to(PROJECT_ROOT)):digest(p) for p in FIGURES_DIR.glob('*.png')}})
+    if report_source is not None:
+        export_assets(report_source)
     print('Tabelas e figuras geradas a partir de resultados salvos.')
 
 
@@ -237,3 +236,17 @@ def render_ensemble_assets():
             ax.set(xlabel=feature,ylabel='P(inadimplência) média')
             ax.ticklabel_format(axis='x',style='sci',scilimits=(-3,4))
         fig.suptitle(LABELS[name]+': dependência parcial');savefig(fig,name+'_pdp')
+
+
+def export_assets(report_source):
+    """Copia tabelas/figuras geradas para uma fonte LaTeX externa já existente."""
+    source=Path(report_source).resolve()
+    if not (source/'main.tex').is_file():
+        raise ValueError('A fonte externa precisa conter main.tex.')
+    if source==PROJECT_ROOT or PROJECT_ROOT in source.parents:
+        raise ValueError('Mantenha a fonte do relatório fora do repositório.')
+    for origin,name in [(GENERATED,'generated'),(FIGURES_DIR,'figures')]:
+        target=source/name;target.mkdir(exist_ok=True)
+        for path in origin.iterdir():
+            if path.suffix in {'.tex','.png'}:
+                shutil.copy2(path,target/path.name)

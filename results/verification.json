@@ -7,7 +7,8 @@
     "all stored test predictions equal persisted models and reproduce metrics/confusion matrices/costs",
     "bootstrap refit predictions, sample counts and Brier identity",
     "legacy and instructor gates, learning/validation/calibration/timing/interpretation outputs present",
-    "generated report assets match hashes; no unfinished report markers"
+    "generated tables/figures match hashes; threshold-0.5 table matches executed results",
+    "external LaTeX assets match generated outputs; no unfinished markers"
   ],
   "identity": {
     "data_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",

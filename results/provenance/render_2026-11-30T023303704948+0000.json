@@ -1,0 +1,84 @@
+{
+  "stage": "render",
+  "started_utc": "2026-11-30T02:33:03.704948+00:00",
+  "identity": {
+    "data_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+    "splits_sha256": "234fbfc153d61e7cfb26e25f8cda4099abbb76939308fc1318aa0af62449d60f",
+    "config_sha256": "deccfeb0033bee8e361fbed19602f889ce82dbfe8d68c5aa1f280d6d08c0777d",
+    "lock_sha256": "7c4caef4a8a643552268d330ee7045570f301f66d290d4651f9a61e3f3cd8cec"
+  },
+  "configuration": {
+    "seed": 42,
+    "data": {
+      "raw_file": "data/raw/default of credit card clients.xls",
+      "url": "https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip",
+      "sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933"
+    },
+    "split": {
+      "train": 0.6,
+      "val": 0.2,
+      "test": 0.2,
+      "file": "data/splits/splits_seed42.csv"
+    },
+    "costs": {
+      "false_negative": 5.0,
+      "false_positive": 1.0
+    },
+    "sanity_gate": {
+      "max_baseline_score": 0.92,
+      "min_samples": 1000,
+      "min_features": 8
+    },
+    "tuning": {
+      "n_iter": 20
+    },
+    "ensembles": {
+      "bootstrap_rounds": 20,
+      "permutation_repeats": 10
+    },
+    "execution": {
+      "n_jobs": 4,
+      "search_jobs": 4,
+      "bootstrap_intervals": 1000,
+      "calibration_folds": 3
+    }
+  },
+  "git_commit": "e7186222c940f4be24a94d59e5bc57669e8ab1b0",
+  "git_dirty": true,
+  "source_hashes": {
+    "src/credit_default/__init__.py": "5bbd825113f20dde15ec5202fbeafeabd5e3c0de365bcc03ffc1814fe4bf8f1a",
+    "src/credit_default/artifacts.py": "6d2fea3b5c7b476e9a1563250ca275e4dd23063dd1fd0e8f252c1288045748e1",
+    "src/credit_default/audit.py": "0ed569499564f963c7977fb03589e6adc6f81c042e2856b165e0b7912988fe40",
+    "src/credit_default/base_models.py": "02922efdc78947cb92e323869961134004c3c1f2e3f48558490d37111d23cb42",
+    "src/credit_default/calibration.py": "5a24ca70896960217e90974fa229170da5d3e4746c26209b9619f97d12751a0a",
+    "src/credit_default/config.py": "8ca1acf7c56cc2d6fb4bbde290e6de88959145fcaffac995be3f62ff1f391c48",
+    "src/credit_default/data.py": "18125967fc8903a2b223c26586669745f6d08978ed56aa92a7d690f39d3ec44e",
+    "src/credit_default/diagnostics.py": "386fd3559912d9198ce28eebaefd4d962498e639be59ec1e2d1bbee260d067ae",
+    "src/credit_default/ensembles.py": "61e93b95e3be8aa15bc5128e3f4bf8ecd69f7b578f852b227c836115339408fa",
+    "src/credit_default/evaluation.py": "46cffd174a89634b6adba2c33ee61a28012ac7b05a204ee440be1fb6b94e5b80",
+    "src/credit_default/interpretation.py": "365459c99d8d6a9a0ee156462dc3ca8ebd55a7d8dc350b319e127317148f98c9",
+    "src/credit_default/metrics.py": "9793f38f357059496ecd62fa9d57d213d65a6901122de96024cf0bca7d82a634",
+    "src/credit_default/reporting.py": "692258e5bdbd393fe11a1d7edb61ee4bdbaccb263631cf3ca39ddf0fa806943f",
+    "src/credit_default/sanity.py": "285004ac420f305bdb83b29f6d7c1b460f82f72916d8abc6e4d9e7fa5936ff37",
+    "src/credit_default/splits.py": "aa83352fcba36022eb1992b064e91caadd2234604057073420678e4f8dbcdbcd",
+    "src/credit_default/verification.py": "9f99bdfde249555273f9d34ed0b2b3899b66f324ab3f9d698cca83e488680a41",
+    "src/main.py": "9dc531d1b5185889139e8fa5403561e0d0889253972e42025ff83b146e6f8d1f"
+  },
+  "python": "3.12.3",
+  "platform": "Linux",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+  "logical_cpus": 22,
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  },
+  "status": "success",
+  "elapsed_seconds": 2.4532096889997774,
+  "finished_utc": "2026-11-30T02:33:06.156568+00:00"
+}

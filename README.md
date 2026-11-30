@@ -2,94 +2,97 @@
 
 Felipe Santos — RA 247087; Felipe Capovilla — RA 174411.
 
-Projeto local com dados, código, modelos ajustados, resultados executados e relatório em português. A branch `feat/capovilla` foi integrada ao `main` por fast-forward; o histórico original foi preservado. Nada foi publicado ou enviado.
+Repositório de código, configuração, dados atribuídos, modelos ajustados, resultados executados e documentação técnica. `feat/capovilla` foi integrada ao `main` preservando commits e autoria. O relatório é entregue separadamente; nenhuma etapa publica ou envia arquivos.
 
-## Protocolo
+## Ambiente e verificação da execução entregue
 
-UCI Default of Credit Card Clients: 30.000 linhas e 23 atributos, ID excluído; inadimplência é a classe positiva. Arquivo bruto conferido por SHA-256; partições estratificadas persistidas de 60/20/20, seed42. Não há resorteio por modelo. AP (não PR-AUC trapezoidal) é a métrica primária. Custos hipotéticos FN=5 e FP=1; limiares 0,5, Bayes 1/6 e um corte empírico escolhido apenas na validação.
-
-Logística L1/L2, CART, SVM RBF, Random Forest e Gradient Boosting: 20 configurações por família. Logística/SVM comparam dez configurações pareadas entre PAY numérico/categórico. Nominais são one-hot nos modelos base. Ensembles preservam a representação numérica original, uma limitação documentada. Modelos, preprocessadores e calibradores só usam o treino. A calibração emprega três folds internos ao treino; validação escolhe o método por log loss. A família final é escolhida pela AP original de validação; sua saída de ranking e sua probabilidade calibrada são reportadas separadamente, pois a isotônica cria empates.
-
-## Ambiente e verificações rápidas
-
-Requer `uv` e Python 3.12 (fixado em `.python-version`). O lock contém todas as versões exatas. Para compilar, instalar TeX Live com pdfLaTeX, latexmk, babel-portuguese, fontes e pacotes usuais (`amsmath`, `booktabs`, `caption`, `microtype`, `hyperref`). Essas ferramentas de sistema não fazem parte do ambiente Python.
+Requer `uv` e Python 3.12, fixado em `.python-version`. As versões exatas estão em `uv.lock`.
 
 ```bash
 cd credit-default-prediction
 uv sync --frozen
 uv run pytest -q
-uv run python src/main.py verify
 uv run python src/main.py render
-latexmk -pdf -interaction=nonstopmode -halt-on-error -cd report/main.tex
+uv run python src/main.py verify
 ```
 
-`verify` confere dados, partições, busca, modelos persistidos, previsões, métricas, custos e hashes dos assets. `render` apenas gera tabelas/figuras a partir dos resultados; não seleciona modelos nem retreina. Os `.joblib` entregues foram produzidos localmente; a persistência depende das versões fixadas no lock.
+Esses comandos funcionam sem a fonte LaTeX e sem TeX instalado. `render` lê os resultados salvos e gera `results/tables/*.tex` e `figures/*.png`; não retreina, não seleciona modelos e não altera as previsões ou bandas bootstrap. `verify` confere checksum, índices, buscas, modelos, previsões, métricas, custos e hashes dos assets. A tabela adicional `results/threshold_metrics_05.csv` resume precisão, revocação e F1 no teste, no limiar fixo 0,5.
 
-## Reprodução integral sem sobrescrever a entrega
+## Protocolo preservado
 
-O diretório entregue já contém uma avaliação final. As etapas que poderiam alterar modelos congelados são recusadas nesse diretório. Crie uma cópia nova, sem resultados/modelos, e execute todo o protocolo:
+UCI Default of Credit Card Clients: 30.000 linhas, 23 atributos, ID excluído, inadimplência positiva. Dados e licença CC BY 4.0 atribuídos em [data/README.md](data/README.md). Arquivo bruto com SHA-256 e índices estratificados persistidos 60/20/20, seed 42; nenhum resorteio por modelo.
+
+AP é a métrica primária, distinta de PR-AUC trapezoidal. Logística L1/L2, CART, SVM RBF, Random Forest e Gradient Boosting: 20 configurações por família. Logística/SVM comparam dez configurações pareadas entre PAY numérico e categórico; nominais são one-hot nas bases. Ensembles mantêm a representação original, cuja limitação está documentada.
+
+Pré-processamento e modelos são ajustados apenas no treino; a calibração usa três folds internos com pipelines reajustados em cada fold. A validação escolhe o procedimento probabilístico por log loss e a família pela AP do score original. São mantidas duas saídas: score original para ranking e probabilidade final para avaliação probabilística e decisões. A isotônica pode criar empates e alterar AP. Custos hipotéticos FN=5, FP=1; limiares 0,5, Bayes 1/6 e empírico selecionado na validação. O campeão permanece congelado.
+
+O gate oficial foi executado com sua função original nas 18.000 linhas de treino: cinco folds e F1 ponderado. Ele e o gate anterior passaram; o anterior usa validação fixa e F1 positivo, portanto não são protocolos numericamente equivalentes.
+
+## Reprodução integral em uma pasta nova
+
+A execução entregue já contém teste final. Etapas que alterariam os modelos congelados são recusadas nela. Para repetir o desenvolvimento completo sem sobrescrever a entrega:
 
 ```bash
 python3 scripts/reproduce.py --destination ../reproducao_supervisionado
 ```
 
-Esse comando copia somente os insumos do projeto para uma pasta ainda inexistente, executa `uv sync --frozen`, testes, todas as etapas de desenvolvimento, teste explícito, geração/verificação de assets e compilação. Não apaga resultados existentes, não acessa GitHub e não publica nada. Uma execução completa usa CPU e leva dezenas de minutos nesta máquina; a duração depende do hardware. Não usa GPU. Até quatro processos de busca, RF com quatro threads e bibliotecas numéricas internas limitadas a uma thread; cache SVM de 512 MB por ajuste.
+O destino deve ser novo. O script copia somente insumos computacionais e executa ambiente, testes, desenvolvimento, avaliação final explícita, geração de tabelas/figuras e verificação. Não depende de relatório privado nem compila LaTeX. Usa CPU, até quatro processos de busca, RF com quatro threads, bibliotecas numéricas internas limitadas a uma thread e cache SVM de 512 MB por ajuste. O tempo varia conforme a máquina; não pressupõe GPU.
 
-Para executar separadamente, crie antes a cópia limpa:
+Para executar as etapas individualmente:
 
 ```bash
 python3 scripts/reproduce.py --destination ../reproducao_etapas --prepare-only
 cd ../reproducao_etapas
 uv sync --frozen
-uv run python src/main.py prepare       # checksum, validação de índices, auditoria de duplicatas
-uv run python src/main.py sanity        # baseline ingênuo + função oficial no treino
-uv run python src/main.py bases         # 20 configurações de logística, CART e SVM
-uv run python src/main.py ensembles     # RF/GB, sensibilidade, bootstrap, MDI/MDA e PDP
-uv run python src/main.py diagnostics   # aprendizado e validação dos modelos base
-uv run python src/main.py calibrate     # CV interna, validação e manifesto congelado
-uv run python src/main.py benchmark     # medição sequencial; execute sem outros treinos concorrentes
-uv run python src/main.py interpret     # coeficientes e comparação por variável original
-uv run python src/main.py uncertainty   # ICs condicionais Brier e AP pareada de validação
-uv run python src/main.py final         # única etapa de avaliação preditiva no teste
+uv run python src/main.py prepare
+uv run python src/main.py sanity
+uv run python src/main.py bases
+uv run python src/main.py ensembles
+uv run python src/main.py diagnostics
+uv run python src/main.py calibrate
+uv run python src/main.py benchmark
+uv run python src/main.py interpret
+uv run python src/main.py uncertainty
+uv run python src/main.py final
 uv run python src/main.py render
 uv run python src/main.py verify
 uv run pytest -q
-latexmk -pdf -interaction=nonstopmode -halt-on-error -cd report/main.tex
 ```
 
-`uv run python src/main.py all` equivale às etapas de desenvolvimento até `uncertainty`; exclui `final`, `render` e `verify`. `final` é idempotente para o mesmo manifesto e não reabre seleção. `--config` permite outro YAML, mas modelos de uma execução são rejeitados quando dados, splits, configuração ou lock não coincidem com os hashes.
+`all` executa o desenvolvimento de `prepare` até `uncertainty`; exclui `final`, `render` e `verify`. `final` é explícito e idempotente para a mesma seleção. Execute o benchmark sem outros treinos concorrentes. `--config` aceita outro YAML, mas dados/splits/config/lock devem coincidir com os metadados dos modelos usados.
 
-## Artefatos e rastreabilidade
+## Organização e evidência
 
-- `data/raw/`, `data/splits/`: base e divisão compartilhada original, sem alterações.
-- `src/credit_default/`: arquitetura original estendida; `src/main.py` centraliza as etapas.
-- `models/`: estimadores e calibradores, metadados de identidade e hashes.
-- `results/`: buscas, curvas, calibração, tempos, tabelas finais, decisões e comparações pareadas.
-- `results/predictions/`: scores, probabilidades, índices, alvo e 20 vetores bootstrap por estimador.
-- `results/provenance/`: configuração, hashes de código e insumos, versões, CPU e horários UTC de cada etapa. Tempos de busca podem incluir concorrência entre famílias durante esta execução; o benchmark final é separado.
-- `figures/`: figuras geradas. `report/figures/` é a cópia de distribuição para fontes Overleaf autossuficientes.
-- `report/`: **fonte final autoritativa**, incluindo `generated/`, referências e `main.pdf`.
-- `references/instructor/`: materiais docentes originais, separados da autoria da equipe. O `pyproject.example.toml` não substitui o ambiente do projeto.
-- `docs/integration_changes.md`: registro de correções e impacto.
-- `docs/assignment_checklist.md`: requisitos, evidências e limitações.
+- `src/`, `configs/`, `tests/`: implementação modular, protocolo e testes.
+- `data/`: base atribuída e índices compartilhados originais.
+- `models/`: estimadores/calibradores, necessários para verificar a execução sem novas buscas; os arquivos dependem das versões do lock.
+- `results/`: buscas, curvas, calibração, tempos, métricas finais, decisões, intervalos e tabelas LaTeX geradas.
+- `results/predictions/`: índices, rótulos, scores, probabilidades e vetores bootstrap.
+- `results/provenance/`: registros históricos de execução, versões, hashes, CPU e horários; os caminhos históricos de relatório refletem a organização daquela execução.
+- `figures/`: figuras reproduzíveis a partir dos resultados salvos.
+- `references/instructor/`: página, notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
+- `docs/integration_changes.md`: alterações técnicas e impacto; `docs/assignment_checklist.md`: requisitos e evidências.
 
-O gate oficial foi executado com sua função original em 18.000 linhas de treino: cinco folds, F1 ponderado; passou. O gate anterior, que usa validação fixa e F1 positivo, também passou. Não são protocolos numericamente equivalentes.
+Os modelos somam cerca de 4,4 MiB e sua persistência é intencional. PDFs, fontes acadêmicas completas, exports Overleaf, arquivos de entrega, ambientes, caches e backups ficam fora da versão atual do Git. Os commits históricos permanecem intactos.
 
-## Relatório e pacotes locais
+## Relatório local e montagem da submissão
 
-Após compilar e revisar as páginas, o registro da inspeção fica em `results/pdf_review.json`. Para regenerar os pacotes:
+O enunciado exige PDF e código reprodutível, sem exigir que PDF/fontes LaTeX residam no Git. A fonte local autoritativa é `../entregaveis/Trabalho_Supervisionado_Final/`. Ela também é o export Overleaf atualizado; não há outra cópia ativa dentro do repositório. Consulte [docs/relatorio_local.md](docs/relatorio_local.md) para compilação, revisão e montagem.
 
 ```bash
-python3 scripts/package.py --output ../entregaveis
+uv run python src/main.py render --report-source ../entregaveis/Trabalho_Supervisionado_Final
+uv run python src/main.py verify --report-source ../entregaveis/Trabalho_Supervisionado_Final
+latexmk -pdf -interaction=nonstopmode -halt-on-error -cd ../entregaveis/Trabalho_Supervisionado_Final/main.tex
+python3 scripts/package.py --report-source ../entregaveis/Trabalho_Supervisionado_Final --output ../entregaveis
 python3 scripts/verify_packages.py --output ../entregaveis
 ```
 
-São produzidos `Relatorio_Supervisionado_Final.pdf`, `Overleaf_Supervisionado_Final.zip`, `Trabalho_Supervisionado_Final/`, `Submissao_Supervisionado_Final.zip` e `SHA256.json`. O ZIP Overleaf tem `main.tex` na raiz. `verify_packages.py` extrai ambos os ZIPs em uma pasta temporária, confere o manifesto, compila o Overleaf sem depender do repositório e executa ambiente, sete testes e verificações do projeto extraído. A sincronização desse verificador usa `--offline` e requer as dependências já presentes no cache do uv. O resultado fica em `../entregaveis/verificacao_pacotes.json`; uma verificação anterior também acompanha o projeto em `results/package_verification.json`. O pacote de código contém manifesto SHA-256; exclui `.git`, ambientes virtuais, caches, backups e intermediários de compilação. O export original em `../Trabalho___Supervisionado/` e o checkpoint em `../backups/` não entram na entrega.
+Os últimos comandos requerem a fonte externa e ferramentas TeX de sistema. O empacotador exige um registro de inspeção visual em `../entregaveis/pdf_review.json` correspondente ao PDF/fontes. O verificador dos ZIPs usa cache `uv --offline`, recompila Overleaf isoladamente e testa o código extraído sem relatório. O pacote completo reúne `credit-default-prediction/`, `relatorio/`, PDF e manifesto SHA-256, em diretórios separados.
 
-## Limitações que devem acompanhar a entrega
+## Limitações e assistência
 
-O histórico não demonstra pré-registro da hipótese dos ensembles e não continha previsão de qual família ganharia mais. Isso é declarado, não reconstruído retrospectivamente. O novo teste de representação foi registrado antes de sua execução, já informado pelos resultados históricos. Há padrões repetidos entre partições, um único emissor e janela antiga compartilhada; não se demonstra independência de clientes ou generalização temporal. Os intervalos de previsões fixas não incluem toda incerteza de seleção/retreinamento e não são corrigidos por multiplicidade. A decomposição empírica Brier não identifica ruído de Bayes ou viés populacional. MDI, MDA, PDP e coeficientes não estabelecem causalidade, justiça ou adequação operacional.
+A hipótese inicial não previa qual ensemble teria o maior ganho; sua cronologia em relação a todos os experimentos não foi confirmada. Isso não demonstra que tenha sido formulada depois. A hipótese prospectiva de representação PAY, informada pelos resultados anteriores, permanece registrada sem alteração em `docs/protocolo_congelado.md`.
 
-Os avisos de depreciação do parâmetro `probability` do SVC no scikit-learn 1.9.1 não são falhas de convergência; a SVM usa margens e a calibração externa apropriada. O lock preserva o comportamento executado.
+Padrões repetidos, emissor único e janela histórica limitam independência e generalização temporal. Intervalos de previsões fixas não cobrem toda seleção/retreinamento nem corrigem multiplicidade. A decomposição Brier não identifica ruído de Bayes ou viés populacional. Importâncias e coeficientes não demonstram causalidade, justiça ou adequação operacional. Avisos de depreciação do SVC em scikit-learn 1.9.1 não são falhas de convergência; o lock fixa o comportamento executado.
 
-Claude Code e Codex foram utilizados como assistência, conforme agradecimentos no relatório. Os dois autores devem revisar e assumir responsabilidade pelo conteúdo antes da submissão.
+As ferramentas de IA Generativa Claude Code (Anthropic) e Codex (OpenAI) foram utilizadas apenas como apoio ao desenvolvimento e à revisão do trabalho, incluindo esclarecimento de dúvidas, discussão de alternativas e verificação de código e do texto em LaTeX. A responsabilidade pelo conteúdo e pela interpretação dos resultados é dos autores.

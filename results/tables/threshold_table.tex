@@ -1,0 +1,16 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Classificação no teste com limiar $t=0{,}5$ aplicado às probabilidades finais. Classe positiva: inadimplência. Precisão, revocação (recall) e F1 da classe positiva; quando não há predições positivas, a precisão é definida como zero.}\label{tab:threshold}
+\begin{tabular}{llrrr}
+\toprule
+Modelo & Procedimento probabilístico & Precisão & Revocação & F1 \\
+\midrule
+Majoritária & constante 0 & 0,000 & 0,000 & 0,000 \\
+Logística ingênua & original (sem calibração) & 0,724 & 0,246 & 0,367 \\
+Logística L1/L2 & isotônica & 0,668 & 0,389 & 0,492 \\
+CART & isotônica & 0,672 & 0,364 & 0,472 \\
+SVM RBF & sigmoidal & 0,696 & 0,310 & 0,429 \\
+Random Forest & original & 0,685 & 0,354 & 0,467 \\
+Gradient Boosting & isotônica & 0,687 & 0,368 & 0,479 \\
+\bottomrule
+\end{tabular}\end{table}

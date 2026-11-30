@@ -1,6 +1,7 @@
 """Pipeline local. `all` desenvolve modelos sem avaliar teste; `final` é explícito."""
 from __future__ import annotations
 import argparse
+from pathlib import Path
 from threadpoolctl import threadpool_limits
 from credit_default.config import DEFAULT_CONFIG, RESULTS_DIR, load_config, resolve, set_seed
 from credit_default.data import load_dataset
@@ -19,7 +20,7 @@ def prepare(cfg):
         print(f'{name}: {len(idx)} amostras, positivos={y.loc[idx].mean():.6f}')
 
 
-def dispatch(stage,cfg):
+def dispatch(stage,cfg,report_source=None):
     if stage=='prepare':
         prepare(cfg)
         from credit_default.audit import run_audit
@@ -54,10 +55,10 @@ def dispatch(stage,cfg):
         run_final(cfg)
     elif stage=='render':
         from credit_default.reporting import render
-        render(cfg)
+        render(cfg,report_source)
     elif stage=='verify':
         from credit_default.verification import verify
-        verify(cfg)
+        verify(cfg,report_source)
 
 
 def main(argv=None):
@@ -65,7 +66,10 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('stage',nargs='?',default='all',choices=stages+['all'])
     parser.add_argument('--config',default=str(DEFAULT_CONFIG))
+    parser.add_argument('--report-source',type=Path,help='Fonte LaTeX externa opcional, somente para render/verify.')
     args=parser.parse_args(argv)
+    if args.report_source is not None and args.stage not in ['render','verify']:
+        parser.error('--report-source é válido somente com render ou verify.')
     if (RESULTS_DIR/'final_metrics.csv').exists() and args.stage in ['all','sanity','bases','ensembles','calibrate']:
         parser.error('Esta execução já foi finalizada. Preserve-a e use scripts/reproduce.py --destination ../reproducao para uma reprodução limpa.')
     cfg=load_config(args.config);set_seed(cfg['seed'])
@@ -73,7 +77,7 @@ def main(argv=None):
     for stage in selected:
         print(f'=== {stage} ===',flush=True)
         with stage_run(stage,cfg),threadpool_limits(limits=1):
-            dispatch(stage,cfg)
+            dispatch(stage,cfg,args.report_source)
 
 if __name__=='__main__':
     main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exporta fontes Overleaf e pacote local limpo; não publica nem envia arquivos."""
+"""Monta entrega local com código autossuficiente e relatório externo; não publica."""
 import argparse
 import hashlib
 import json
@@ -7,46 +7,75 @@ import shutil
 import zipfile
 from pathlib import Path
 
-root=Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--output',type=Path,default=root.parent/'entregaveis')
-a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
-required=[root/'report/main.pdf',root/'results/verification.json',root/'results/pdf_review.json']
-for file in required:
-    if not file.exists():raise SystemExit(f'Falta artefato validado: {file}')
-if not json.loads((root/'results/verification.json').read_text())['passed']:raise SystemExit('Verificação falhou.')
-review=json.loads((root/'results/pdf_review.json').read_text())
-if not review.get('passed') or review.get('pdf_sha256') != hashlib.sha256((root/'report/main.pdf').read_bytes()).hexdigest():
-    raise SystemExit('PDF diferente da versão revisada; compile e revise novamente.')
-for name,sha in review.get('source_sha256',{}).items():
-    if hashlib.sha256((root/name).read_bytes()).hexdigest()!=sha:
+ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output', type=Path, default=ROOT.parent/'entregaveis')
+parser.add_argument('--report-source', type=Path, required=True, help='Fonte externa autoritativa contendo main.tex e main.pdf revisado.')
+args = parser.parse_args()
+out = args.output.resolve()
+source = args.report_source.resolve()
+if source == ROOT or ROOT in source.parents:
+    raise SystemExit('A fonte LaTeX deve ficar fora do repositório.')
+out.mkdir(parents=True, exist_ok=True)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+verification = json.loads((ROOT/'results/verification.json').read_text())
+if not verification['passed']:
+    raise SystemExit('Verificação computacional não aprovada.')
+review_path = out/'pdf_review.json'
+review = json.loads(review_path.read_text())
+if not review.get('passed') or review['pdf_sha256'] != sha(source/'main.pdf'):
+    raise SystemExit('PDF não corresponde à versão revisada.')
+for name, expected in review['source_sha256'].items():
+    if sha(source/name) != expected:
         raise SystemExit(f'Fonte alterada após revisão: {name}')
-export=out/'Trabalho_Supervisionado_Final'
-export.mkdir(exist_ok=True)
-# Somente fontes e assets autossuficientes, sem saídas temporárias do TeX.
-report_files=[p for p in (root/'report').rglob('*') if p.is_file() and p.suffix in ['.tex','.bib','.png','.jpg','.pdf'] and p.name!='main.pdf']
-for file in report_files:
-    target=export/file.relative_to(root/'report');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(file,target)
-shutil.copy2(root/'report/main.pdf',out/'Relatorio_Supervisionado_Final.pdf')
-with zipfile.ZipFile(out/'Overleaf_Supervisionado_Final.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for file in sorted(report_files):
-        relative=file.relative_to(root/'report')
-        z.write(export/relative,relative)
-allowed_dirs={'configs','data','docs','figures','models','references','report','results','scripts','src','tests'}
-allowed_root={'README.md','pyproject.toml','uv.lock','.python-version','.gitignore'}
-excluded_suffix={'.pyc','.aux','.log','.out','.fls','.fdb_latexmk','.synctex.gz'}
-files=[]
-for file in root.rglob('*'):
-    if not file.is_file():continue
-    rel=file.relative_to(root)
-    if rel.parts[0] not in allowed_dirs|allowed_root:continue
-    if any(x in {'__pycache__','.pytest_cache','.venv','.git','.cache','.ipynb_checkpoints'} for x in rel.parts):continue
-    if file.suffix in excluded_suffix or file.name.endswith('.synctex.gz') or file.name=='.gitkeep':continue
-    files.append(file)
-manifest={str(f.relative_to(root)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(files)}
-with zipfile.ZipFile(out/'Submissao_Supervisionado_Final.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for file in sorted(files):z.write(file,Path('credit-default-prediction')/file.relative_to(root))
-    z.writestr('credit-default-prediction/SUBMISSION_MANIFEST.json',json.dumps(manifest,indent=2)+'\n')
-archives={f.name:{'sha256':hashlib.sha256(f.read_bytes()).hexdigest(),'bytes':f.stat().st_size} for f in out.iterdir() if f.suffix in ['.zip','.pdf']}
+assets = json.loads((ROOT/'results/report_assets.json').read_text())
+for group, paths in assets.items():
+    folder = 'generated' if group == 'tables' else 'figures'
+    for name, expected in paths.items():
+        if sha(ROOT/name) != expected or sha(source/folder/Path(name).name) != expected:
+            raise SystemExit(f'Asset desatualizado: {name}')
+report_files = sorted(p for p in source.rglob('*') if p.is_file() and p.suffix in {'.tex','.bib','.png','.jpg','.pdf'} and p.name != 'main.pdf')
+export = out/'Trabalho_Supervisionado_Final'
+if export != source:
+    for file in report_files:
+        target = export/file.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(file, target)
+shutil.copy2(source/'main.pdf', out/'Relatorio_Supervisionado_Final.pdf')
+with zipfile.ZipFile(out/'Overleaf_Supervisionado_Final.zip','w',zipfile.ZIP_DEFLATED) as bundle:
+    for file in report_files:
+        bundle.write(file, file.relative_to(source))
+allowed_dirs = {'configs','data','docs','figures','models','references','results','scripts','src','tests'}
+allowed_files = {'README.md','pyproject.toml','uv.lock','.python-version','.gitignore'}
+excluded_parts = {'__pycache__','.pytest_cache','.venv','.git','.cache','.ipynb_checkpoints','backups'}
+excluded_suffixes = {'.pyc','.aux','.log','.out','.fls','.fdb_latexmk','.pdf','.zip','.tar','.pem','.key'}
+payload = {}
+for file in ROOT.rglob('*'):
+    if not file.is_file():
+        continue
+    relative = file.relative_to(ROOT)
+    if relative.parts[0] not in allowed_dirs | allowed_files:
+        continue
+    if any(part in excluded_parts for part in relative.parts):
+        continue
+    if file.suffix in excluded_suffixes or file.name.endswith('.synctex.gz') or file.name in {'.gitkeep','.env'}:
+        continue
+    payload[str(Path('credit-default-prediction')/relative)] = file
+payload.update({str(Path('relatorio')/file.relative_to(source)):file for file in report_files})
+payload['Relatorio_Supervisionado_Final.pdf'] = out/'Relatorio_Supervisionado_Final.pdf'
+payload['pdf_review.json'] = review_path
+manifest = {name:sha(file) for name,file in sorted(payload.items())}
+with zipfile.ZipFile(out/'Submissao_Supervisionado_Final.zip','w',zipfile.ZIP_DEFLATED) as bundle:
+    for name,file in sorted(payload.items()):
+        bundle.write(file,name)
+    bundle.writestr('SUBMISSION_MANIFEST.json',json.dumps(manifest,indent=2)+'\n')
+archives = {name:{'sha256':sha(out/name),'bytes':(out/name).stat().st_size} for name in
+            ['Relatorio_Supervisionado_Final.pdf','Overleaf_Supervisionado_Final.zip','Submissao_Supervisionado_Final.zip']}
 (out/'SHA256.json').write_text(json.dumps(archives,indent=2)+'\n')
-for filename in archives:print(out/filename)
+for name in archives:
+    print(out/name)
