@@ -1,0 +1,190 @@
+{
+  "split_sizes": {
+    "train": 18000,
+    "val": 6000,
+    "test": 6000
+  },
+  "split_positive_counts": {
+    "train": 3982,
+    "val": 1327,
+    "test": 1327
+  },
+  "identical_patterns_do_not_identify_people": true,
+  "predictors": {
+    "duplicate_excess_rows": 56,
+    "rows_in_repeated_patterns": 108,
+    "patterns_crossing_partitions": 27,
+    "rows_in_crossing_patterns": 56,
+    "pairwise": {
+      "train__val": 10,
+      "train__test": 13,
+      "val__test": 6
+    }
+  },
+  "validation_rows_matching_train_predictors": 10,
+  "complete_without_ID": {
+    "duplicate_excess_rows": 35,
+    "rows_in_repeated_patterns": 70,
+    "patterns_crossing_partitions": 18,
+    "rows_in_crossing_patterns": 36,
+    "pairwise": {
+      "train__val": 6,
+      "train__test": 9,
+      "val__test": 3
+    }
+  },
+  "negative_bill_customers": 1930,
+  "negative_bill_entries": 3932,
+  "train_pay_amt1_skew": 16.35624322802075,
+  "train_ranges": {
+    "LIMIT_BAL": [
+      10000,
+      1000000
+    ],
+    "SEX": [
+      1,
+      2
+    ],
+    "EDUCATION": [
+      0,
+      6
+    ],
+    "MARRIAGE": [
+      0,
+      3
+    ],
+    "AGE": [
+      21,
+      75
+    ],
+    "PAY_0": [
+      -2,
+      8
+    ],
+    "PAY_2": [
+      -2,
+      7
+    ],
+    "PAY_3": [
+      -2,
+      8
+    ],
+    "PAY_4": [
+      -2,
+      8
+    ],
+    "PAY_5": [
+      -2,
+      8
+    ],
+    "PAY_6": [
+      -2,
+      8
+    ],
+    "BILL_AMT1": [
+      -165580,
+      964511
+    ],
+    "BILL_AMT2": [
+      -69777,
+      983931
+    ],
+    "BILL_AMT3": [
+      -61506,
+      855086
+    ],
+    "BILL_AMT4": [
+      -46627,
+      891586
+    ],
+    "BILL_AMT5": [
+      -81334,
+      927171
+    ],
+    "BILL_AMT6": [
+      -209051,
+      961664
+    ],
+    "PAY_AMT1": [
+      0,
+      873552
+    ],
+    "PAY_AMT2": [
+      0,
+      1215471
+    ],
+    "PAY_AMT3": [
+      0,
+      896040
+    ],
+    "PAY_AMT4": [
+      0,
+      621000
+    ],
+    "PAY_AMT5": [
+      0,
+      417990
+    ],
+    "PAY_AMT6": [
+      0,
+      527143
+    ]
+  },
+  "train_pay0_rates": [
+    {
+      "code": -2,
+      "count": 1666,
+      "mean": 0.12064825930372149
+    },
+    {
+      "code": -1,
+      "count": 3383,
+      "mean": 0.16937629323086018
+    },
+    {
+      "code": 0,
+      "count": 8805,
+      "mean": 0.12765474162407722
+    },
+    {
+      "code": 1,
+      "count": 2245,
+      "mean": 0.33496659242761695
+    },
+    {
+      "code": 2,
+      "count": 1635,
+      "mean": 0.6966360856269113
+    },
+    {
+      "code": 3,
+      "count": 184,
+      "mean": 0.7608695652173914
+    },
+    {
+      "code": 4,
+      "count": 41,
+      "mean": 0.7317073170731707
+    },
+    {
+      "code": 5,
+      "count": 12,
+      "mean": 0.4166666666666667
+    },
+    {
+      "code": 6,
+      "count": 9,
+      "mean": 0.6666666666666666
+    },
+    {
+      "code": 7,
+      "count": 7,
+      "mean": 0.8571428571428571
+    },
+    {
+      "code": 8,
+      "count": 13,
+      "mean": 0.46153846153846156
+    }
+  ]
+}

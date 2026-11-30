@@ -1,0 +1,55 @@
+{
+  "scope": "training_only",
+  "reference_sha256": "4e330361d657573daa48a738d09a1f82c2a41c208df33362a19d85147dc89408",
+  "official_result": {
+    "passed": true,
+    "N": 18000,
+    "d": 23,
+    "failures": [],
+    "max_metric": 0.8135555555555556
+  },
+  "fold_results": {
+    "fit_time": [
+      0.03358936309814453,
+      0.01981186866760254,
+      0.02559685707092285,
+      0.022379636764526367,
+      0.02306342124938965
+    ],
+    "score_time": [
+      0.0074732303619384766,
+      0.00696873664855957,
+      0.007017612457275391,
+      0.0066988468170166016,
+      0.006924629211425781
+    ],
+    "test_accuracy": [
+      0.8111111111111111,
+      0.8155555555555556,
+      0.81,
+      0.8155555555555556,
+      0.8155555555555556
+    ],
+    "test_f1_weighted": [
+      0.7740946502057612,
+      0.7747234987234988,
+      0.7726793055733179,
+      0.7784180824266201,
+      0.7848697610149695
+    ],
+    "test_roc_auc": [
+      0.7272625538777908,
+      0.7166736571454406,
+      0.72200584771217,
+      0.7347254729424585,
+      0.7268280148961641
+    ]
+  },
+  "mean_metrics": {
+    "test_accuracy": 0.8135555555555556,
+    "test_f1_weighted": 0.7769570595888334,
+    "test_roc_auc": 0.7254991093148049
+  },
+  "stdout": "========================================================================\nRELATÓRIO DE AUDITORIA — GATE DE SANIDADE: UCI Default of Credit Card Clients\n========================================================================\n• Dimensões observadas : N = 18,000 amostras, d = 23 atributos\n• Desempenho Baseline  : Acurácia = 0.814 | F1 = 0.777 | ROC-AUC = 0.725\n------------------------------------------------------------------------\n✅ APROVADO NO GATE DE SANIDADE!\nO conjunto de dados é perfeitamente elegível para o Projeto Final.\nEle apresenta dimensões adequadas e desafio estatístico suficiente.\n========================================================================\n",
+  "differences_from_legacy_gate": "Official: 5 stratified folds and weighted F1; legacy: fixed validation and positive F1. Official function executed on 18,000 training rows to preserve final test."
+}

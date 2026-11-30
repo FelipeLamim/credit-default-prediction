@@ -1,0 +1,53 @@
+{
+  "logistic": {
+    "params": {
+      "l1_ratio": 0.0,
+      "C": 0.1,
+      "pay_categorical": true
+    },
+    "val_ap": 0.5187505106711641,
+    "train_ap": 0.549513151458148,
+    "search_wall_seconds": 230.5677709030001,
+    "search_fit_sum_seconds": 397.6118268339999,
+    "selected_fit_seconds": 0.15694429600011972,
+    "converged": true,
+    "transformed_features": 90,
+    "representation_best_ap": {
+      "False": 0.47953577911732465,
+      "True": 0.5187505106711641
+    }
+  },
+  "cart": {
+    "params": {
+      "min_samples_leaf": 50,
+      "max_depth": 12,
+      "criterion": "entropy",
+      "ccp_alpha": 0.001
+    },
+    "val_ap": 0.48904980584009683,
+    "train_ap": 0.5208737291303043,
+    "search_wall_seconds": 0.8136511689999679,
+    "search_fit_sum_seconds": 2.3768571030000203,
+    "selected_fit_seconds": 0.19624243500015837,
+    "converged": true,
+    "transformed_features": 33
+  },
+  "svm": {
+    "params": {
+      "gamma": 0.01,
+      "C": 0.1,
+      "pay_categorical": true
+    },
+    "val_ap": 0.5098753413433549,
+    "train_ap": 0.5475833207669937,
+    "search_wall_seconds": 198.58100299299986,
+    "search_fit_sum_seconds": 466.79154360800067,
+    "selected_fit_seconds": 16.088194445,
+    "converged": true,
+    "transformed_features": 90,
+    "representation_best_ap": {
+      "False": 0.47952342464316217,
+      "True": 0.5098753413433549
+    }
+  }
+}

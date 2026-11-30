@@ -17,13 +17,15 @@ from sklearn.model_selection import ParameterSampler
 from sklearn.tree import DecisionTreeClassifier
 
 from credit_default.config import FIGURES_DIR, RESULTS_DIR
+from credit_default.artifacts import save_model, save_predictions, write_json
+from credit_default.diagnostics import decompose_predictions
 from credit_default.data import load_dataset
 from credit_default.metrics import ap_interval, evaluate
 from credit_default.splits import get_partitions
 
 MODELS = {
     "random_forest": (
-        RandomForestClassifier(n_jobs=-1),
+        RandomForestClassifier(n_jobs=4),
         {
             "n_estimators": [100, 200, 300, 500],
             "max_depth": [None, 5, 10, 15, 20],
@@ -72,12 +74,14 @@ def tune(name, parts, cfg):
     sampler = ParameterSampler(space, n_iter=cfg["tuning"]["n_iter"], random_state=cfg["seed"])
 
     rows, best, best_params, best_ap, best_fit = [], None, None, -1.0, None
-    for params in sampler:
+    search_start = time.perf_counter()
+    for candidate_index, params in enumerate(sampler):
         model = clone(base).set_params(random_state=cfg["seed"], **params)
         start = time.perf_counter()
         model.fit(X_tr, y_tr)
         fit_seconds = time.perf_counter() - start
         ap_val = ap(model, X_va, y_va)
+        print(f"{name} {candidate_index+1}: AP={ap_val:.4f}", flush=True)
         rows.append(
             {**params, "fit_seconds": fit_seconds, "ap_train": ap(model, X_tr, y_tr), "ap_val": ap_val}
         )
@@ -87,13 +91,13 @@ def tune(name, parts, cfg):
     table = pd.DataFrame(rows).sort_values("ap_val", ascending=False)
     table.to_csv(RESULTS_DIR / f"{name}_search.csv", index=False)
     print(f"{NAMES[name]}: melhor AP de validação = {best_ap:.4f} com {best_params}")
-    return best, best_params, best_fit
+    return best, best_params, best_fit, time.perf_counter() - search_start
 
 
 def sensitivity_rf(params, parts, cfg):
     X_tr, y_tr = parts["train"]
     X_va, y_va = parts["val"]
-    base = RandomForestClassifier(n_jobs=-1, random_state=cfg["seed"], **params)
+    base = RandomForestClassifier(n_jobs=cfg["execution"]["n_jobs"], random_state=cfg["seed"], **params)
 
     trees = []
     model = clone(base).set_params(warm_start=True)
@@ -160,12 +164,10 @@ def sensitivity_gb(params, parts, cfg):
 
 
 def bias_variance(models, parts, cfg):
-    """Decomposição do erro quadrático das probabilidades na validação.
+    """Decomposição empírica em rótulos fixos, condicional aos hiperparâmetros.
 
-    Cada modelo é reajustado nas mesmas B reamostragens bootstrap do treino.
-    Brier médio = viés² + ruído + variância; como a média das previsões usa só B
-    ajustes, (média - y)² inclui variância/B, que é descontada do primeiro termo.
-    O ruído irredutível é o mesmo para todos os modelos.
+    ddof=1 e correção v/B preservam exatamente Brier = termo centrado + v.
+    Não identificam viés populacional ou ruído de Bayes.
     """
     X_tr, y_tr = parts["train"]
     X_va, y_va = parts["val"]
@@ -182,23 +184,18 @@ def bias_variance(models, parts, cfg):
                 for idx in samples
             ]
         )
-        variance = np.mean(preds.var(axis=0, ddof=1))
-        rows.append(
-            {
-                "model": label,
-                "bias2_noise": np.mean((preds.mean(axis=0) - y) ** 2) - variance / rounds,
-                "variance": variance,
-                "brier": np.mean((preds - y) ** 2),
-            }
-        )
+        from credit_default.artifacts import PREDICTIONS_DIR
+        PREDICTIONS_DIR.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(PREDICTIONS_DIR / f"bootstrap_{len(rows)}.npz", predictions=preds, y=y, index=y_va.index.to_numpy())
+        rows.append({"model": label, **decompose_predictions(preds, y, cfg["seed"])})
 
     table = pd.DataFrame(rows)
     table.to_csv(RESULTS_DIR / "bias_variance.csv", index=False)
     print(table.round(4).to_string(index=False))
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    axes[0].plot(table["bias2_noise"], table["model"], "o")
-    axes[0].set_xlabel("viés² + ruído")
+    axes[0].plot(table["centered_term"], table["model"], "o")
+    axes[0].set_xlabel("termo centrado corrigido (rótulos fixos)")
     axes[0].invert_yaxis()
     axes[1].barh(table["model"], table["variance"], color="tab:orange")
     axes[1].set_xlabel("variância")
@@ -265,13 +262,16 @@ def run_ensembles(cfg):
 
     best, summary = {}, {}
     for name in MODELS:
-        model, params, fit_seconds = tune(name, parts, cfg)
+        model, params, fit_seconds, search_seconds = tune(name, parts, cfg)
+        save_model(name, model, cfg)
         best[name] = model
         start = time.perf_counter()
         proba = model.predict_proba(X_va)[:, 1]
         predict_seconds = time.perf_counter() - start
 
+        save_predictions(name, "val", y_va, proba, proba)
         summary[name] = {
+            "search_wall_seconds": search_seconds,
             "params": params,
             "val": evaluate(y_va, proba),
             "val_ap_ci95": ap_interval(y_va, proba, cfg["seed"]),
@@ -289,7 +289,7 @@ def run_ensembles(cfg):
     models = {
         "árvore do RF": clone(rf).set_params(n_estimators=1, random_state=seed),
         "Random Forest": rf,
-        "árvore rasa (GB)": DecisionTreeClassifier(
+        "árvore rasa (comparador)": DecisionTreeClassifier(
             max_depth=gb.max_depth, min_samples_leaf=gb.min_samples_leaf, random_state=seed
         ),
         "Gradient Boosting": gb,

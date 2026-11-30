@@ -50,13 +50,14 @@ def save_splits(splits: dict[str, np.ndarray], path: Path) -> None:
     frame.to_csv(path, index=False)
 
 
-def load_splits(cfg: dict | None = None) -> dict[str, np.ndarray]:
+def load_splits(cfg: dict | None = None, n_samples: int | None = None) -> dict[str, np.ndarray]:
     """Lê os índices versionados em ``data/splits/``."""
     cfg = cfg or load_config()
     path = resolve(cfg["split"]["file"])
     if not path.exists():
         raise FileNotFoundError(f"{path} não existe. Rode `uv run python src/main.py prepare`.")
     frame = pd.read_csv(path)
+    validate_split_frame(frame, n_samples)
     return {s: frame.loc[frame["split"] == s, "index"].to_numpy() for s in SPLITS}
 
 
@@ -64,5 +65,20 @@ def get_partitions(
     X: pd.DataFrame, y: pd.Series, cfg: dict | None = None
 ) -> dict[str, tuple[pd.DataFrame, pd.Series]]:
     """Atalho: ``{"train": (X_tr, y_tr), "val": (...), "test": (...)}``."""
-    splits = load_splits(cfg)
+    if not X.index.equals(y.index):
+        raise ValueError("Índices de X e y não coincidem.")
+    splits = load_splits(cfg, len(X))
     return {s: (X.loc[splits[s]], y.loc[splits[s]]) for s in SPLITS}
+
+
+def validate_split_frame(frame: pd.DataFrame, n_samples: int | None = None) -> None:
+    """Rejeita duplicação, lacunas, rótulos inválidos e índices fora da base."""
+    if set(frame.columns) != {"index", "split"} or frame.isna().any().any():
+        raise ValueError("CSV de partições deve conter index/split sem faltantes.")
+    if not pd.api.types.is_integer_dtype(frame["index"]):
+        raise ValueError("Índices devem ser inteiros.")
+    n = len(frame) if n_samples is None else n_samples
+    if set(frame["split"]) != set(SPLITS):
+        raise ValueError("Rótulos permitidos: train, val, test; todos devem estar presentes.")
+    if frame["index"].duplicated().any() or not np.array_equal(np.sort(frame["index"]), np.arange(n)):
+        raise ValueError("Partições precisam de cobertura exata, limites válidos e índices únicos/disjuntos.")

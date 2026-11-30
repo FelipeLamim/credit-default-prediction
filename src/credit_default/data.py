@@ -19,7 +19,8 @@ RAW_TARGET = "default payment next month"
 
 # Grupos de atributos segundo a documentação da UCI.
 CATEGORICAL = ["SEX", "EDUCATION", "MARRIAGE"]
-# PAY_*: status de pagamento (-2, -1 = em dia/sem consumo; 1..8 = meses de atraso).
+# PAY_*: UCI documenta -1 = pagamento em dia e 1..9 = atraso.
+# Os códigos -2 e 0 observados não têm semântica definida nessa documentação.
 ORDINAL = ["PAY_0", "PAY_2", "PAY_3", "PAY_4", "PAY_5", "PAY_6"]
 CONTINUOUS = (
     ["LIMIT_BAL", "AGE"]

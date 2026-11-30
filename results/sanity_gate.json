@@ -33,12 +33,15 @@
       7,
       8
     ],
-    "negative_bill_amounts": 1930
+    "customers_with_negative_bill": 1930
   },
   "baselines_on_validation": {
     "majority": {
       "average_precision": 0.22116666666666668,
       "roc_auc": 0.5,
+      "pr_auc_trapezoid": 0.6105833333333334,
+      "brier": 0.22116666666666668,
+      "log_loss": 7.971654674559744,
       "threshold": 0.5,
       "accuracy": 0.7788333333333334,
       "precision": 0.0,
@@ -52,6 +55,9 @@
     "logistic_naive": {
       "average_precision": 0.4783704112164088,
       "roc_auc": 0.7030645190161506,
+      "pr_auc_trapezoid": 0.4778252834620478,
+      "brier": 0.14837250496765353,
+      "log_loss": 0.47511010861767916,
       "threshold": 0.5,
       "accuracy": 0.8031666666666667,
       "precision": 0.6607929515418502,

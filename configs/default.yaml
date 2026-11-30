@@ -35,3 +35,9 @@ tuning:
 ensembles:
   bootstrap_rounds: 20      # reajustes para estimar viés e variância
   permutation_repeats: 10
+
+execution:
+  n_jobs: 4
+  search_jobs: 4
+  bootstrap_intervals: 1000
+  calibration_folds: 3

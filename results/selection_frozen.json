@@ -1,0 +1,155 @@
+{
+  "identity": {
+    "data_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+    "splits_sha256": "234fbfc153d61e7cfb26e25f8cda4099abbb76939308fc1318aa0af62449d60f",
+    "config_sha256": "deccfeb0033bee8e361fbed19602f889ce82dbfe8d68c5aa1f280d6d08c0777d",
+    "lock_sha256": "7c4caef4a8a643552268d330ee7045570f301f66d290d4651f9a61e3f3cd8cec"
+  },
+  "champion": "gradient_boosting",
+  "selection_rule": "max validation AP before calibration; probability method minimizes validation log loss within each family",
+  "fit_scope": "training_only; no train+validation refit",
+  "models": {
+    "logistic": {
+      "method": "isotonic",
+      "empirical_threshold": 0.16279069767441862,
+      "validation_empirical_cost": 0.5936666666666667,
+      "validation_raw_ap": 0.5187505106711641,
+      "validation_probability_metrics": {
+        "average_precision": 0.5059653745226932,
+        "roc_auc": 0.7558843464298345,
+        "pr_auc_trapezoid": 0.512867798388607,
+        "brier": 0.1403750169492619,
+        "log_loss": 0.44523003471499106,
+        "threshold": 0.5,
+        "accuracy": 0.815,
+        "precision": 0.6460296096904441,
+        "recall": 0.3617181612660136,
+        "f1": 0.463768115942029,
+        "tn": 4410,
+        "fp": 263,
+        "fn": 847,
+        "tp": 480
+      },
+      "model_file": "models/logistic_final.joblib",
+      "model_sha256": "940356c4b73bdf349497608966b74b606f360737ef43cf5c9798a43a05653c1b",
+      "ranking_model_file": "models/logistic.joblib",
+      "ranking_model_sha256": "88c346e3297c6da403ea82e791f618dbf1e794b4df4882995a333d5b685fb9cd"
+    },
+    "cart": {
+      "method": "isotonic",
+      "empirical_threshold": 0.19581623124112346,
+      "validation_empirical_cost": 0.5748333333333333,
+      "validation_raw_ap": 0.48904980584009683,
+      "validation_probability_metrics": {
+        "average_precision": 0.48626762608478286,
+        "roc_auc": 0.7594738876558581,
+        "pr_auc_trapezoid": 0.5529014958713782,
+        "brier": 0.14008692471310719,
+        "log_loss": 0.44336854303371737,
+        "threshold": 0.5,
+        "accuracy": 0.8138333333333333,
+        "precision": 0.6504297994269341,
+        "recall": 0.3421250941974378,
+        "f1": 0.44839506172839505,
+        "tn": 4429,
+        "fp": 244,
+        "fn": 873,
+        "tp": 454
+      },
+      "model_file": "models/cart_final.joblib",
+      "model_sha256": "42149ed0d96a9a60fc40917333f3aa5470901a1fbc55fdf24d04457a089977d0",
+      "ranking_model_file": "models/cart.joblib",
+      "ranking_model_sha256": "c499dd00fe4c953c5e9e1ab211024f50a60ca6c6a5cf72534922a2684845dbb7"
+    },
+    "svm": {
+      "method": "sigmoid",
+      "empirical_threshold": 0.1444249684785277,
+      "validation_empirical_cost": 0.5793333333333334,
+      "validation_raw_ap": 0.5098753413433549,
+      "validation_probability_metrics": {
+        "average_precision": 0.5098753413433549,
+        "roc_auc": 0.7514076197482661,
+        "pr_auc_trapezoid": 0.5094150607651416,
+        "brier": 0.1457250775689711,
+        "log_loss": 0.4646837177574513,
+        "threshold": 0.5,
+        "accuracy": 0.8135,
+        "precision": 0.6843971631205674,
+        "recall": 0.2908816880180859,
+        "f1": 0.40824960338445265,
+        "tn": 4495,
+        "fp": 178,
+        "fn": 941,
+        "tp": 386
+      },
+      "model_file": "models/svm_final.joblib",
+      "model_sha256": "6b9a8dbc5fbdee3aa3b291849c1f1e41c3ff4fab65fc53081964ed2fefcadb76",
+      "ranking_model_file": "models/svm.joblib",
+      "ranking_model_sha256": "153b3cb77a8de1ae5854aeee79d1bb2827780da3b1cbed59c1fe91ebfacfcf0c"
+    },
+    "random_forest": {
+      "method": "raw",
+      "empirical_threshold": 0.15646325594035904,
+      "validation_empirical_cost": 0.553,
+      "validation_raw_ap": 0.5346414779037765,
+      "validation_probability_metrics": {
+        "average_precision": 0.5346414779037765,
+        "roc_auc": 0.7767028469759498,
+        "pr_auc_trapezoid": 0.5342254350453394,
+        "brier": 0.13772760868758308,
+        "log_loss": 0.43560733688797626,
+        "threshold": 0.5,
+        "accuracy": 0.8123333333333334,
+        "precision": 0.6529680365296804,
+        "recall": 0.32328560663149963,
+        "f1": 0.4324596774193548,
+        "tn": 4445,
+        "fp": 228,
+        "fn": 898,
+        "tp": 429
+      },
+      "model_file": "models/random_forest_final.joblib",
+      "model_sha256": "0aef1509fcedd24d9f2a3f21cfff8e142ffcd0860a6bbd7da176136f67a6e3a6",
+      "ranking_model_file": "models/random_forest.joblib",
+      "ranking_model_sha256": "f8697b18ad3f1f4aa4272fdc25a874a59334741418f763d0250fb031845fdace"
+    },
+    "gradient_boosting": {
+      "method": "isotonic",
+      "empirical_threshold": 0.15407673860911272,
+      "validation_empirical_cost": 0.5546666666666666,
+      "validation_raw_ap": 0.5424394032223302,
+      "validation_probability_metrics": {
+        "average_precision": 0.521259564473078,
+        "roc_auc": 0.7754398393438812,
+        "pr_auc_trapezoid": 0.5410186480452885,
+        "brier": 0.1372105626625355,
+        "log_loss": 0.4345610453742422,
+        "threshold": 0.5,
+        "accuracy": 0.8135,
+        "precision": 0.6507246376811594,
+        "recall": 0.3383571966842502,
+        "f1": 0.4452156668319286,
+        "tn": 4432,
+        "fp": 241,
+        "fn": 878,
+        "tp": 449
+      },
+      "model_file": "models/gradient_boosting_final.joblib",
+      "model_sha256": "8a9a3a587b1798c5dc5a9936d6d497b313c79d59540446babd850a3f417fe150",
+      "ranking_model_file": "models/gradient_boosting.joblib",
+      "ranking_model_sha256": "33b386c9faf19a16887ab128400a9d528251689dc26caa37f6579f00e5a5e8f3"
+    },
+    "majority": {
+      "method": "raw",
+      "empirical_threshold": 0.0,
+      "model_file": "models/majority.joblib",
+      "model_sha256": "039c511dcb2a7d39d8958b92b822ad06ad1101a2949400350f6162207b9456eb"
+    },
+    "logistic_naive": {
+      "method": "raw",
+      "empirical_threshold": 0.2515481224415016,
+      "model_file": "models/logistic_naive.joblib",
+      "model_sha256": "f944316902dbc4c5d8ca82157dcb128dee20dd41e07c0910e882d6d14188953c"
+    }
+  }
+}

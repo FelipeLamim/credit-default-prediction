@@ -3,49 +3,28 @@
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
 \usepackage[a4paper,margin=2cm]{geometry}
-\usepackage{amsmath,amssymb}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{float}
-\usepackage{caption}
-\usepackage{xcolor}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,float,caption,microtype}
 \usepackage[hidelinks]{hyperref}
-
-\graphicspath{{./}{figures/}}
-
-% Figuras geradas por `uv run python src/main.py ensembles` (pasta figures/ do repositório); no Overleaf ficam na raiz.
-\newcommand{\figura}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{#2}{\centering\ttfamily \detokenize{#1} ausente}}}}
-\newcommand{\pendente}[1]{\par\noindent\colorbox{yellow!30}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Pendente (Felipe Santos):} #1}}\par\medskip}
-
+\usepackage{url}
+\graphicspath{{figures/}}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\figura}[2]{\includegraphics[width=#2]{#1}}
+\input{generated/values}
 \title{Previsão de Inadimplência em Cartões de Crédito:\\ Premissas, Ensembles e Decisão sob Custos Assimétricos}
-\author{Felipe Santos (247087) \and Felipe Capovilla (174411)\\[2pt] \small MC846 --- Aprendizado de Máquina Supervisionado --- IC/UNICAMP}
+\author{Felipe Santos --- RA 247087 \quad Felipe Capovilla --- RA 174411\\[4pt]
+\small MC846 --- Aprendizado de Máquina Supervisionado --- IC/UNICAMP}
 \date{Novembro de 2026}
-
 \begin{document}
-
 \maketitle
-
 \input{sec1_contexto}
 \input{sec2_teoria}
 \input{sec3_protocolo}
 \input{sec4_ensembles}
 \input{sec5_resultados}
 \input{sec6_conclusao}
-
-\section*{Uso de ferramentas}
-O código foi escrito em Python com scikit-learn~\cite{sklearn}, pandas, NumPy e matplotlib, com ambiente gerenciado pelo \texttt{uv}. O assistente Claude Code (Anthropic) foi usado como ferramenta de apoio na implementação do código e na redação do texto; as análises e conclusões foram feitas pelos autores.
-
-{\small
-\begin{thebibliography}{9}
-\bibitem{yeh2009} I.-C. Yeh e C. Lien. The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients. \emph{Expert Systems with Applications}, 36(2):2473--2480, 2009.
-\bibitem{breiman2001} L. Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.
-\bibitem{friedman2001} J. H. Friedman. Greedy function approximation: a gradient boosting machine. \emph{Annals of Statistics}, 29(5):1189--1232, 2001.
-\bibitem{friedman2002} J. H. Friedman. Stochastic gradient boosting. \emph{Computational Statistics \& Data Analysis}, 38(4):367--378, 2002.
-\bibitem{esl} T. Hastie, R. Tibshirani e J. Friedman. \emph{The Elements of Statistical Learning}. 2.\,ed. Springer, 2009.
-\bibitem{strobl2007} C. Strobl, A.-L. Boulesteix, A. Zeileis e T. Hothorn. Bias in random forest variable importance measures. \emph{BMC Bioinformatics}, 8:25, 2007.
-\bibitem{sklearn} F. Pedregosa et al. Scikit-learn: machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
-\end{thebibliography}
-}
-
+\clearpage
+\section*{Uso de ferramentas e responsabilidade pela revisão}
+O trabalho utiliza Python, scikit-learn~\cite{sklearn}, pandas, NumPy, SciPy, matplotlib e \texttt{uv}. O material anterior registrava assistência de Claude Code (Anthropic) na implementação e redação. Codex (OpenAI) auxiliou na integração local, auditoria metodológica, implementação dos modelos restantes, execução, geração de figuras e tabelas e conclusão do texto. Os artefatos contêm verificações automatizadas e rastreabilidade de execução. Essa assistência não equivale a uma validação independente pelos autores: cabe a ambos revisar e assumir responsabilidade pela interpretação e pela submissão. O notebook e a especificação de ambiente do professor são identificados como materiais de referência, sem atribuição de autoria à equipe.
+\input{references}
 \end{document}

@@ -1,65 +1,59 @@
+\clearpage
 \section{Modelagem, ensembles e decomposição do erro}
 \label{sec:ensembles}
 
-\pendente{modelos base (logística, árvore, SVM): ajuste, curvas de validação, diagnóstico de sub/sobreajuste e AP de validação.}
+\subsection{Modelos individuais e representação}
+\input{generated/validation_table}
 
-\paragraph{Ajuste.} A Tabela~\ref{tab:ens} resume as melhores configurações. As 20 configurações do RF ficaram entre 0,519 e 0,535 de AP de validação, e as do GB entre 0,523 e 0,542 (exceto uma configuração extrema, $\eta = 0{,}2$, $M = 500$, $d = 5$, que sobreajustou: 0,489). Os dois ensembles superam a logística ingênua em cerca de 0,06, o dobro da semi-largura dos intervalos; a diferença entre eles (0,008) está dentro da incerteza. Por serem a melhor de 20 configurações na própria validação, essas AP são levemente otimistas. No limiar 0,5, os dois deixam passar cerca de dois terços dos inadimplentes, o que motiva o limiar por custos.
+A logística selecionou L2, $C=0{,}1$ e PAY categórico, com 90 colunas após expansão. A melhor representação numérica obteve AP 0,480, contra 0,519 da categórica. A hipótese nova de representação não foi refutada nesse orçamento. O salto de desempenho mostra a importância da forma dos efeitos principais: a vantagem das árvores sobre a logística ingênua não decorre apenas de interações. Entretanto, o resultado não prova aditividade verdadeira nem esgota transformações úteis dos valores monetários.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Melhores configurações na validação; métricas de limiar em $t = 0{,}5$, IC de 95\% por bootstrap.}
-\label{tab:ens}
-\begin{tabular}{l>{\centering\arraybackslash}p{5.4cm}>{\centering\arraybackslash}p{5.4cm}}
-\toprule
- & Random Forest & Gradient Boosting \\
-\midrule
-Hiperparâmetros & $B = 100$, prof. 10, folha 10, \texttt{max\_feat.} 0,3 & $M = 300$, $\eta = 0{,}03$, prof. 3, \texttt{subs.} 0,7, folha 10 \\
-AP (IC 95\%) & 0,535 [0,507; 0,565] & 0,542 [0,514; 0,571] \\
-ROC-AUC / F1 & 0,777 / 0,432 & 0,776 / 0,444 \\
-Precisão / revocação & 0,653 / 0,323 & 0,650 / 0,338 \\
-VN / FP / FN / VP & 4\,445 / 228 / 898 / 429 & 4\,432 / 241 / 879 / 448 \\
-\bottomrule
-\end{tabular}
-\end{table}
+CART selecionou entropia, profundidade máxima 12, folha mínima 50 e $\alpha_{ccp}=0{,}001$, com AP 0,489. A poda efetiva limita a árvore mesmo quando se permite maior profundidade. A SVM selecionou $C=0{,}1$, $\gamma=0{,}01$ e PAY categórico; atingiu 0,510, frente a 0,480 da melhor alternativa numérica. Todas as 60 configurações dos três modelos individuais convergiram segundo os indicadores aplicáveis dos solvers; o número de iterações foi exportado. Convergência numérica não significa adequação estatística nem ausência de subajuste.
 
-\paragraph{Sensibilidade do RF.} Uma única árvore aleatorizada tem AP 0,445; com 5 árvores, 0,518; a partir de 50--100 árvores a AP estabiliza entre 0,533 e 0,535, sem queda até 500 (Figura~\ref{fig:sens}, acima). É o previsto pela Eq.~\eqref{eq:rf}: a média elimina o termo $(1-\rho)\sigma^2/B$ e o erro converge para $\rho\sigma^2$, sem sobreajuste. Na profundidade, a AP de treino cresce de 0,54 para 0,80, enquanto a de validação sobe de 0,509 (profundidade 2) para cerca de 0,535 e fica praticamente plana entre 4 e 30: a média das árvores absorve a variância extra das árvores profundas.
+\begin{figure}[H]\centering
+\figura{learning_curves.png}{\linewidth}
+\caption{Curvas de aprendizado dos modelos individuais escolhidos. Cada ponto resume três subamostras estratificadas do treino; faixa de um desvio padrão entre sementes. Em 100\%, o treino é o mesmo, logo a dispersão desaparece. A validação é fixa.}
+\label{fig:learning}
+\end{figure}
 
-\paragraph{Sensibilidade do GB.} Com $\eta = 0{,}3$, a AP de validação atinge 0,532 em 40 iterações e cai para 0,473 em 1\,000, enquanto a de treino chega a 0,94; com $\eta = 0{,}1$, o pico é 0,540 em 100 iterações. Com $\eta = 0{,}05$ e $0{,}01$ a queda é lenta ou ainda não começou em 1\,000 iterações. Ao contrário do RF, mais iterações aumentam a complexidade e, a partir de um ponto aproximadamente inversamente proporcional a $\eta$, a variância. Na profundidade, o resultado mais informativo é o de $d = 1$: um modelo \emph{aditivo}, sem interações, já atinge 0,524, cerca de 72\% do ganho do melhor GB ($d = 3$, 0,542) sobre a logística ingênua (0,478). O ganho vem principalmente de efeitos principais não lineares, como o degrau em \texttt{PAY\_0}; interações de ordem 2--3 acrescentam pouco (0,018), e $d = 8$ volta a perder (0,528).
+A logística sobe de AP de validação média 0,513 com 3\,600 exemplos para aproximadamente 0,519 com o treino completo; seu desempenho estabiliza antes do último ponto. A diferença treino--validação permanece em torno de 0,031 no conjunto completo. A SVM também apresenta ganho pequeno com mais linhas, de aproximadamente 0,508 para 0,510. Isso sugere restrição de representação/capacidade e pouca evidência de que apenas ampliar esta mesma amostra resolva toda a lacuna; não estima um limite de Bayes. CART tem maior diferença no menor treino e comportamento não monotônico de validação, compatível com instabilidade das divisões e da poda.
 
-\begin{figure}[H]
-\centering
-\figura{random_forest_sensitivity.png}{0.8\linewidth}\\[2pt]
-\figura{gradient_boosting_sensitivity.png}{0.8\linewidth}
-\caption{AP de treino e validação. Acima: RF por número de árvores (escala log) e profundidade. Abaixo: GB por iterações para quatro valores de $\eta$ (tracejado = treino) e por profundidade.}
+\begin{figure}[H]\centering
+\figura{validation_curves.png}{\linewidth}
+\caption{Sensibilidade condicional de capacidade: demais parâmetros fixados na configuração escolhida. Valores pequenos de $C$ impõem regularização mais forte; no CART, poda e tamanho mínimo de folha permanecem ativos.}
+\label{fig:validation}
+\end{figure}
+
+Na logística, $C=0{,}001$ restringe também a AP de treino (0,518) e reduz a validação a 0,504; $C=0{,}1$ melhora ambos. Aumentar até 100 eleva o treino para 0,559 e reduz a validação a 0,508: flexibilização adicional aumenta a lacuna. Na SVM, o mesmo movimento de $C=0{,}1$ para 100 eleva a AP de treino de 0,548 para 0,641, mas reduz a validação de 0,510 para 0,481. O CART de profundidade 1 subajusta (AP de validação 0,357); o ganho estabiliza em 0,489 a partir do limite 8 devido aos demais controles. Não confundimos um limite nominal de profundidade maior com uma árvore efetivamente maior após poda.
+
+\subsection{Ajuste e sensibilidade dos ensembles}
+RF selecionou 100 árvores, profundidade 10, folha mínima 10 e 30\% dos atributos por nó. GB selecionou 300 etapas, taxa 0,03, profundidade 3, fração amostral 0,7 e folha mínima 10. As buscas reproduziram os melhores resultados anteriores, AP 0,535 e 0,542. Entre as vinte configurações de GB, a combinação taxa 0,2, 500 etapas e profundidade 5 obteve apenas 0,489: capacidade elevada pode deteriorar validação.
+
+No bootstrap pareado dos scores originais, GB menos logística ajustada apresentou diferença 0,0237, IC de 95\% [0,0115; 0,0343]; GB menos CART, 0,0534 [0,0423; 0,0657]; GB menos SVM, 0,0326 [0,0185; 0,0464]. Para GB menos RF, a diferença foi 0,0078 [\(-0{,}0011\); 0,0163]. Portanto, há evidência condicional de ganho sobre os modelos individuais selecionados, enquanto esta comparação não resolve a diferença entre ensembles. A validação participou da seleção de todos, de modo que esses intervalos exploratórios não eliminam otimismo de seleção nem estabelecem equivalência.
+
+\begin{figure}[H]\centering
+\figura{random_forest_sensitivity.png}{0.84\linewidth}\\[3pt]
+\figura{gradient_boosting_sensitivity.png}{0.84\linewidth}
+\caption{Sensibilidade dos ensembles. RF: número de árvores e profundidade. GB: iterações para quatro taxas e profundidade; tracejado indica treino. Cada trajetória mantém os demais parâmetros selecionados.}
 \label{fig:sens}
 \end{figure}
 
-\paragraph{Decomposição viés--variância.} Para medir o mecanismo, reajustamos cada modelo nas mesmas $B' = 20$ reamostragens bootstrap do treino e decompusemos o Brier na validação:
-\begin{equation}
-\overline{\text{Brier}} = \underbrace{\tfrac{1}{n}\textstyle\sum_i (\bar p_i - y_i)^2 - \bar v / B'}_{\text{viés}^2 + \text{ruído}} + \underbrace{\tfrac{1}{n}\textstyle\sum_i v_i}_{\bar v = \text{variância}},
-\end{equation}
-em que $\bar p_i$ e $v_i$ são a média e a variância amostral das previsões para o cliente $i$, e $\bar v/B'$ corrige o uso de apenas $B'$ ajustes. O ruído é comum a todos os modelos, de modo que diferenças no primeiro termo refletem diferenças de viés. Cada ensemble é comparado ao seu estimador base: uma árvore aleatorizada do próprio RF e uma árvore rasa com a profundidade do GB (aproximação do aprendiz fraco).
+Uma árvore aleatorizada do RF obteve AP 0,445; cinco, 0,518; cinquenta, 0,533; quinhentas, 0,535. Há estabilização empírica com pequenas oscilações, coerente com redução da variabilidade da média. A Eq.~\eqref{eq:rf} não fornece o limite dessa curva de AP. Na profundidade, treino cresce de 0,541 para 0,802, enquanto validação oscila de 0,509 até um máximo de 0,535 e cai a aproximadamente 0,528 em algumas configurações profundas. A média reduz instabilidade, mas não torna a capacidade irrelevante.
 
-\begin{table}[H]
-\centering
-\small
-\caption{Decomposição do Brier na validação (20 reamostragens bootstrap do treino).}
-\label{tab:bv}
-\begin{tabular}{lccc}
-\toprule
-Modelo & Viés$^2$ + ruído & Variância & Brier \\
-\midrule
-Árvore do RF (profundidade 10) & 0,1388 & 0,0242 & 0,1630 \\
-Random Forest & 0,1378 & 0,0011 & 0,1389 \\
-Árvore rasa (profundidade 3) & 0,1418 & 0,0016 & 0,1434 \\
-Gradient Boosting & 0,1372 & 0,0009 & 0,1381 \\
-\bottomrule
-\end{tabular}
-\end{table}
+No GB, taxa 0,3 atinge AP de validação 0,532 em 40 etapas e cai para 0,473 em 1\,000, enquanto treino chega a 0,939. Taxa 0,1 tem pico aproximadamente 0,540 em 100; taxa 0,01 ainda chega a 0,544 perto de 1\,000. As trajetórias apoiam regularização conjunta de taxa e número de etapas; os máximos dessas curvas não substituem a busca de vinte configurações previamente definida. Com profundidade 1, GB já atinge 0,524, recuperando cerca de 72\% do ganho do GB escolhido sobre a logística ingênua. Esse quociente é uma descrição de AP, não uma decomposição aditiva de causalidade ou erro. Interações limitadas podem ajudar, mas efeitos principais não lineares já explicam parte relevante da melhora observada.
 
-A Tabela~\ref{tab:bv} separa os dois mecanismos. O RF reduz a variância da árvore em 95\% (0,0242 para 0,0011) e praticamente não altera o viés ($-0{,}001$), exatamente como prevê a Eq.~\eqref{eq:rf}. O GB reduz o viés$^2$ + ruído da árvore rasa de 0,1418 para 0,1372, a maior redução de viés da tabela. O item~1 da hipótese só se confirma em termos relativos: a árvore individual tem a maior variância (15\% do seu Brier), mas mesmo nela o erro é dominado por viés$^2$ + ruído. Nos ensembles, a variância fica abaixo de 1\% do erro e RF e GB chegam ao mesmo patamar por caminhos opostos, o que é compatível com um limite informacional dos atributos, mas não o demonstra, já que ruído e viés comum não são separáveis.
+\subsection{Diagnóstico empírico de variabilidade das probabilidades}
+Para cada um de quatro estimadores, executamos os mesmos $B'=20$ bootstraps do treino, mantendo fixos hiperparâmetros, semente interna dos estimadores e rótulos de validação. Denote $p_{bi}$ a predição do reajuste $b$ no caso $i$, $\bar p_i$ sua média e $s_i^2=\frac1{B'-1}\sum_b(p_{bi}-\bar p_i)^2$. Então, por identidade algébrica,
+\begin{align}
+\overline{\mathrm{Brier}}&=\frac1{nB'}\sum_{i,b}(p_{bi}-y_i)^2
+=\frac1n\sum_i(\bar p_i-y_i)^2+\frac{B'-1}{B'}\bar v,\\
+&=\underbrace{\frac1n\sum_i(\bar p_i-y_i)^2-\frac{\bar v}{B'}}_{A:\ \text{termo centrado corrigido}}+\underbrace{\frac1n\sum_i s_i^2}_{\bar v},\qquad
+\bar v=\frac1n\sum_i s_i^2.
+\label{eq:brier}
+\end{align}
+A combinação de \texttt{ddof=1} e subtração de $\bar v/B'$ está correta e foi preservada. $A$ é um contraste empírico em relação a rótulos fixos. Como $y_i$ é uma única realização e $\eta(x_i)$ é desconhecida, $A$ não identifica separadamente viés populacional ao quadrado ou ruído irredutível. A decomposição clássica em viés, variância e $\eta(x)(1-\eta(x))$ exigiria expectativas adicionais sobre amostras e respostas.
 
-\paragraph{O ensemble melhorou? Por quê?} Parcialmente confirmado. Os dois ensembles superam seus estimadores base e a logística ingênua, pelos mecanismos previstos, medidos diretamente e não apenas inferidos do desempenho. Restam três ressalvas: o critério de falseamento exige a comparação com a logística regularizada ajustada, que, com os \texttt{PAY\_*} codificados por categoria, pode alcançar os ensembles, já que o ganho é sobretudo de efeitos principais; RF e GB não se distinguem dentro da incerteza; e o registro prévio não indicou qual família ganharia mais.
+\input{generated/bv_table}
 
-\pendente{AP de validação da logística regularizada e da árvore ajustadas, para fechar o critério de falseamento.}
+O RF reduz a variância de aproximadamente 0,0242 para 0,0011, cerca de 95\%, e altera pouco o termo centrado (0,1388 para 0,1378). Isso sustenta a estabilização frente à árvore aleatorizada desse próprio RF, sob este experimento. No GB, o termo centrado cai de 0,1418 para 0,1372 relativamente à árvore rasa, enquanto a variância também cai, de 0,0016 para 0,0009. A árvore rasa é uma \texttt{DecisionTreeClassifier} comparadora; não é a árvore de regressão ajustada aos pseudo-resíduos em uma etapa de boosting. A diferença é compatível com melhor aproximação probabilística, mas não demonstra redução isolada de viés verdadeiro.
+
+Os intervalos da tabela são bootstrap \emph{básico} dos vinte vetores já ajustados, com validação fixa. Descrevem incerteza Monte Carlo condicional, usando poucas réplicas; não abrangem seleção de hiperparâmetros, variabilidade de outros históricos de clientes nem alteração de semente interna. A escolha dos hiperparâmetros utilizou a própria validação onde se decompõe o erro. Por isso, tratamos o resultado como diagnóstico, e não identificação de um mecanismo populacional. O critério retrospectivo de melhora sobre modelos individuais foi atendido na AP de validação, com essas ressalvas e sem resolver a previsão histórica ausente sobre qual ensemble ganharia mais.

@@ -45,7 +45,7 @@ def data_checks(X: pd.DataFrame, y: pd.Series) -> dict[str, Any]:
         "class_counts": {int(k): int(v) for k, v in y.value_counts().sort_index().items()},
         "undocumented_codes": undocumented,
         "pay_status_values": pay_values,
-        "negative_bill_amounts": int((X.filter(like="BILL_AMT") < 0).any(axis=1).sum()),
+        "customers_with_negative_bill": int((X.filter(like="BILL_AMT") < 0).any(axis=1).sum()),
     }
 
 
@@ -64,6 +64,9 @@ def baseline_scores(X: pd.DataFrame, y: pd.Series, cfg: dict) -> dict[str, dict[
     out = {}
     for name, model in models.items():
         model.fit(X_tr, y_tr)
+        from credit_default.artifacts import save_model, save_predictions
+        save_model(name, model, cfg)
+        save_predictions(name, "val", y_va, model.predict_proba(X_va)[:, 1], model.predict_proba(X_va)[:, 1])
         out[name] = evaluate(y_va, model.predict_proba(X_va)[:, 1])
     return out
 
@@ -97,4 +100,6 @@ def run_sanity_gate(cfg: dict | None = None) -> dict[str, Any]:
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     print(f"\nGate {'APROVADO' if report['passed'] else 'REPROVADO'} — salvo em {out_path}")
+    if not report["passed"]:
+        raise RuntimeError("Gate de sanidade reprovado.")
     return report
