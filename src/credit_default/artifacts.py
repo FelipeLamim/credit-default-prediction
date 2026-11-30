@@ -69,6 +69,7 @@ def save_predictions(name, split, y, score, probability=None):
 @contextmanager
 def stage_run(stage, cfg):
     start = time.perf_counter()
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     def git(*args):
         return subprocess.run(['git', *args], cwd=PROJECT_ROOT, text=True,
                               capture_output=True).stdout.strip()

@@ -1,6 +1,6 @@
 # Registro técnico de integração e alterações
 
-Este documento é separado do relatório acadêmico. A integração foi iniciada em 29/11/2026 no caminho real `/home/felipe/supervisionado/credit-default-prediction`.
+Este documento é separado do relatório acadêmico. A integração foi iniciada em 29/11/2026 no repositório local `credit-default-prediction/` (workspace com usuário `felipe`, em minúsculas).
 
 ## Estado original, recuperação e histórico
 
@@ -51,3 +51,19 @@ As dependências originais foram mantidas e reconciliadas com o exemplo do profe
 O relatório usa as seis seções originais, completadas e revisadas como uma submissão conjunta. Números e tabelas são gerados dos resultados em `report/generated/`, figuras copiadas para `report/figures/`. A identificação Felipe Santos (247087), Felipe Capovilla (174411), MC846/IC-UNICAMP foi preservada. A versão Overleaf final é derivada desse diretório; o export anterior e os backups ficam fora da entrega.
 
 Os resultados finais, mudanças quantitativas e verificações de PDF constam também em `docs/assignment_checklist.md`, `results/verification.json` e no próprio relatório. Tempos representam esta máquina; pequenas variações entre execuções são esperadas. O pacote não contém credenciais, cache, ambiente virtual, `.git` ou backups.
+
+## Resultados finais executados
+
+O GB foi congelado por AP original de validação 0,542439; a calibração isotônica foi escolhida por log loss 0,434561, mas introduz empates e reduz AP de validação a 0,521260. Por isso o teste apresenta duas saídas previamente congeladas: score original para ranking e probabilidades calibradas para risco. AP original de teste: GB 0,570578, RF 0,567760, logística L2 categórica 0,557523, SVM 0,540088, CART 0,513028. AP probabilística GB 0,548024; RF 0,567760. Não escondemos essa inversão nem escolhemos outro campeão no teste.
+
+GB menos RF no ranking original: diferença 0,002818, IC pareado [-0,006300; 0,011778]. GB menos logística: 0,013055 [0,003160; 0,022814]. Esses ICs condicionais não são prova de equivalência e não corrigem multiplicidade. No GB, Brier final 0,132349, log loss 0,423452. O custo médio caiu de 0,736167 em 0,5 para 0,538833 em 1/6; revocação de 0,367747 para 0,734740. O limiar empírico da validação (0,154077) custou 0,551833 no teste e não foi reajustado.
+
+A sensibilidade de RF por profundidade mostra oscilações e queda para cerca de 0,528 em algumas árvores profundas; corrigimos a afirmação anterior de curva praticamente plana em 0,535. A comparação Brier conserva os valores centrais, mas seus intervalos usam bootstrap básico dos vetores de reajustes para reduzir deslocamento do plug-in de variância com B=20. Esses intervalos não abrangem incerteza populacional.
+
+A primeira medição de tempo coincidiu em seus últimos quatro segundos com o início da interpretação; foi repetida integralmente sem outros experimentos concorrentes, preservando ambos os registros de proveniência e utilizando a última tabela. Nenhum modelo ou escolha estatística foi alterado por essa repetição.
+
+Na revisão visual, aumentamos fontes dos gráficos e refizemos figuras a partir dos CSVs. A curva PR passou a usar degraus consistentes com AP, inclusive suas bandas, evitando a linha interpolada enganosa do score constante. As métricas AP e PR-AUC trapezoidal não mudaram; nenhuma seleção ou ajuste foi repetido. Valores e decis dos PDPs passaram a ser persistidos para renderização sem novos cálculos de modelo.
+
+A inspeção final cobriu as 16 páginas renderizadas (15 de conteúdo). A compilação não registra referências indefinidas, overflows ou warnings. Sete testes passaram, os hashes/modelos/previsões/custos foram reconferidos e a etapa final confirmou idempotência. `results/pdf_review.json` vincula a inspeção ao PDF e às fontes exatas; o empacotador recusa versões alteradas após essa revisão. A verificação dos arquivos extraídos consta em `results/package_verification.json`.
+
+O novo `scripts/verify_packages.py` foi executado sobre as entregas extraídas: confere cada hash do manifesto, exclui conteúdos temporários, recompila o Overleaf sem depender do caminho original e exige texto idêntico ao PDF revisado. No código extraído, `uv sync --frozen --offline`, os sete testes, `verify`, a idempotência de `final` e o bloqueio de `all` passaram. Esse teste de distribuição não alterou modelos, métricas ou conclusões.

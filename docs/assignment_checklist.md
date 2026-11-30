@@ -32,10 +32,16 @@ Fonte autoritativa: `references/instructor/enunciado.pdf`, leitura integral das 
 | Código modular, seeds, instruções | `src/`, `configs/default.yaml`, `README.md`, proveniência e modelos. |
 | Correspondência código/resultados/relatório | `render` gera tabelas/figuras; `verify` recomputa métricas e custos das previsões e compara modelos e hashes; `results/verification.json`. |
 | Integridade e ferramentas | Referências e agradecimentos a Claude Code/Codex; materiais docentes identificados; revisão dos autores não presumida. |
-| Relatório PDF e fontes autossuficientes | `report/main.tex`, `report/main.pdf`, assets em `report/`; verificação de renderização documentada na conclusão desta execução. |
+| Relatório PDF e fontes autossuficientes | `report/main.tex`, `report/main.pdf`, assets em `report/`; 16 páginas, das quais 15 de conteúdo; todas inspecionadas renderizadas. `results/pdf_review.json` registra SHA-256 e fontes; compilação sem referências indefinidas ou overflows. |
 | Pacote de código limpo e export Overleaf | Produzidos por `scripts/package.py` em `../entregaveis/`, excluindo caches, venv, Git e backups. |
 | Tudo local | Main integrado localmente; nenhum push, upload ou submissão. |
 
 ## Limitações materiais
 
 O teste cobre a mesma origem histórica, não generalização futura. A amostra contém padrões repetidos. Os intervalos reamostram previsões fixas sob aproximação iid; não incorporam todo tuning/retreinamento e não têm ajuste de multiplicidade. Vinte configurações não esgotam nenhuma família; representações dos ensembles e bases diferem. A comparação Brier não identifica ruído de Bayes nem viés populacional. A previsão prévia exigida para os ensembles não pode ser reconstruída honestamente depois de observados os resultados. O documento precisa da leitura e aprovação intelectual dos dois autores antes da entrega.
+
+## Verificação final executada
+
+`uv sync --frozen` concluído; sete testes passaram (`results/test_execution.txt`). `verify` aprovou todos os controles de consistência, e uma nova chamada de `final` confirmou idempotência sem reajustar modelos. A cópia limpa de reprodução foi exercitada até `prepare` e `sanity`; não se alega uma segunda execução integral das buscas. A execução principal inclui as 100 configurações, 80 reajustes bootstrap, curvas, calibração interna, avaliação final e intervalos com 1000 reamostragens. Os testes dos pacotes extraídos são registrados separadamente em `results/package_verification.json`.
+
+Os ZIPs foram extraídos e aprovados: manifesto conferido, compilação Overleaf isolada com texto idêntico ao PDF revisado e ambiente/testes/`verify` executados na cópia de código extraída. O bloqueio de `all` após a avaliação final também foi testado. `scripts/verify_packages.py` reproduz esses controles; não repete os ajustes completos.

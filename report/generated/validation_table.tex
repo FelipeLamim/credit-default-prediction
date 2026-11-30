@@ -1,0 +1,14 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Configurações escolhidas pela AP de validação antes da calibração.}\label{tab:validation}
+\begin{tabular}{lrrl}
+\toprule
+Modelo & AP treino & AP validação & Procedimento probabilístico \\
+\midrule
+Logística L1/L2 & 0,550 & 0,519 & isotônica \\
+CART & 0,521 & 0,489 & isotônica \\
+SVM RBF & 0,548 & 0,510 & sigmoidal \\
+Random Forest & 0,692 & 0,535 & original \\
+Gradient Boosting & 0,608 & 0,542 & isotônica \\
+\bottomrule
+\end{tabular}\end{table}

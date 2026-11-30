@@ -44,3 +44,17 @@ def run_interpretation(cfg):
         'intercept':float(model.named_steps['model'].intercept_[0]),
         'group_magnitude_definition':'training SD of each original variable contribution to the linear logit; dummy groups kept together',
         'warning':'descriptive conditional association, not causal effects or fairness evidence; correlated variables share predictive information'})
+
+    # Persistir valores de PDP para que render não precise refazer predições.
+    from sklearn.inspection import partial_dependence
+    for name in ['random_forest','gradient_boosting']:
+        ensemble=load_model(name,cfg)
+        ranking=pd.read_csv(RESULTS_DIR/f'{name}_importances.csv').sort_values('mda',ascending=False)
+        rows=[];deciles={}
+        for feature in ranking.feature.head(2):
+            result=partial_dependence(ensemble,Xva.astype(float),[feature],method='brute',response_method='predict_proba')
+            rows.extend({'feature':feature,'value':float(x),'partial_probability':float(p)}
+                        for x,p in zip(result['grid_values'][0],result['average'][0]))
+            deciles[feature]=np.quantile(Xva[feature],np.arange(.1,1,.1)).tolist()
+        pd.DataFrame(rows).to_csv(RESULTS_DIR/f'{name}_pdp.csv',index=False)
+        write_json(RESULTS_DIR/f'{name}_pdp_deciles.json',deciles)

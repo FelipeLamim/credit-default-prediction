@@ -224,3 +224,10 @@ __marimo__/
 
 CLAUDE.md
 task.md
+
+# Intermediários da compilação LaTeX (PDF final é entregue)
+report/*.aux
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse
 from threadpoolctl import threadpool_limits
-from credit_default.config import DEFAULT_CONFIG, load_config, resolve, set_seed
+from credit_default.config import DEFAULT_CONFIG, RESULTS_DIR, load_config, resolve, set_seed
 from credit_default.data import load_dataset
 from credit_default.splits import make_splits, save_splits, load_splits
 from credit_default.artifacts import stage_run
@@ -66,6 +66,8 @@ def main(argv=None):
     parser.add_argument('stage',nargs='?',default='all',choices=stages+['all'])
     parser.add_argument('--config',default=str(DEFAULT_CONFIG))
     args=parser.parse_args(argv)
+    if (RESULTS_DIR/'final_metrics.csv').exists() and args.stage in ['all','sanity','bases','ensembles','calibrate']:
+        parser.error('Esta execução já foi finalizada. Preserve-a e use scripts/reproduce.py --destination ../reproducao para uma reprodução limpa.')
     cfg=load_config(args.config);set_seed(cfg['seed'])
     selected=[s for s in stages if s not in ['final','render','verify']] if args.stage=='all' else [args.stage]
     for stage in selected:

@@ -1,0 +1,221 @@
+[
+  {
+    "doi": "10.1016/j.eswa.2007.12.020",
+    "title": [
+      "The comparisons of data mining techniques for the predictive accuracy of probability of default of credit card clients"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2009,
+          3
+        ]
+      ]
+    },
+    "volume": "36",
+    "pages": "2473-2480",
+    "source": "https://api.crossref.org/works/10.1016%2Fj.eswa.2007.12.020",
+    "verified": true
+  },
+  {
+    "doi": "10.1007/978-0-387-84858-7",
+    "title": [
+      "The Elements of Statistical Learning"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "volume": null,
+    "pages": null,
+    "source": "https://api.crossref.org/works/10.1007%2F978-0-387-84858-7",
+    "verified": true
+  },
+  {
+    "doi": "10.1023/A:1010933404324",
+    "title": [
+      "Random Forests"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2001,
+          10
+        ]
+      ]
+    },
+    "volume": "45",
+    "pages": "5-32",
+    "source": "https://api.crossref.org/works/10.1023%2FA%3A1010933404324",
+    "verified": true
+  },
+  {
+    "doi": "10.1214/aos/1013203451",
+    "title": [
+      "Greedy function approximation: A gradient boosting machine."
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2001,
+          10,
+          1
+        ]
+      ]
+    },
+    "volume": "29",
+    "pages": "1189-1232",
+    "source": "https://api.crossref.org/works/10.1214%2Faos%2F1013203451",
+    "verified": true
+  },
+  {
+    "doi": "10.1016/S0167-9473(01)00065-2",
+    "verified": true,
+    "title": [
+      "Stochastic gradient boosting"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2002,
+          2
+        ]
+      ]
+    },
+    "volume": "38",
+    "pages": "367-378",
+    "source": "https://api.crossref.org/works/10.1016%2FS0167-9473%2801%2900065-2"
+  },
+  {
+    "doi": "10.1186/1471-2105-8-25",
+    "title": [
+      "Bias in random forest variable importance measures: Illustrations, sources and a solution"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2007,
+          1,
+          25
+        ]
+      ]
+    },
+    "volume": "8",
+    "pages": null,
+    "source": "https://api.crossref.org/works/10.1186%2F1471-2105-8-25",
+    "verified": true
+  },
+  {
+    "doi": "10.1007/s10994-007-5018-6",
+    "title": [
+      "A note on Platt’s probabilistic outputs for support vector machines"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2007,
+          8,
+          8
+        ]
+      ]
+    },
+    "volume": "68",
+    "pages": "267-276",
+    "source": "https://api.crossref.org/works/10.1007%2Fs10994-007-5018-6",
+    "verified": true
+  },
+  {
+    "doi": "10.1214/aos/1176344552",
+    "title": [
+      "Bootstrap Methods: Another Look at the Jackknife"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          1979,
+          1,
+          1
+        ]
+      ]
+    },
+    "volume": "7",
+    "pages": "1-26",
+    "source": "https://api.crossref.org/works/10.1214%2Faos%2F1176344552",
+    "verified": true
+  },
+  {
+    "doi": "10.1038/s41586-020-2649-2",
+    "verified": true,
+    "title": [
+      "Array programming with NumPy"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2020,
+          9,
+          16
+        ]
+      ]
+    },
+    "volume": "585",
+    "pages": "357-362",
+    "source": "https://api.crossref.org/works/10.1038%2Fs41586-020-2649-2"
+  },
+  {
+    "doi": "10.25080/Majora-92bf1922-00a",
+    "title": [
+      "Data Structures for Statistical Computing in Python"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "volume": null,
+    "pages": "56-61",
+    "source": "https://api.crossref.org/works/10.25080%2FMajora-92bf1922-00a",
+    "verified": true
+  },
+  {
+    "doi": "10.1038/s41592-019-0686-2",
+    "title": [
+      "SciPy 1.0: fundamental algorithms for scientific computing in Python"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2020,
+          2,
+          3
+        ]
+      ]
+    },
+    "volume": "17",
+    "pages": "261-272",
+    "source": "https://api.crossref.org/works/10.1038%2Fs41592-019-0686-2",
+    "verified": true
+  },
+  {
+    "doi": "10.1109/MCSE.2007.55",
+    "title": [
+      "Matplotlib: A 2D Graphics Environment"
+    ],
+    "year": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "volume": "9",
+    "pages": "90-95",
+    "source": "https://api.crossref.org/works/10.1109%2FMCSE.2007.55",
+    "verified": true
+  }
+]

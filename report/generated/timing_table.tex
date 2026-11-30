@@ -1,0 +1,14 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Tempos medidos nesta execução em CPU. Busca: tempo de parede; ajuste base: mediana de 3 repetições; inferência do procedimento probabilístico: mediana de 10 após aquecimento.}\label{tab:timing}
+\begin{tabular}{lrrrr}
+\toprule
+Modelo & Busca (s) & Ajuste base (s) & Lote 6\,000 (ms) & Uma linha (ms) \\
+\midrule
+Logística L1/L2 & 230,6 & 0,090 & 6,55 & 3,78 \\
+CART & 0,8 & 0,154 & 3,49 & 2,51 \\
+SVM RBF & 198,6 & 7,518 & 2013,32 & 5,18 \\
+Random Forest & 69,1 & 0,646 & 23,48 & 23,20 \\
+Gradient Boosting & 221,2 & 8,482 & 16,06 & 1,43 \\
+\bottomrule
+\end{tabular}\end{table}

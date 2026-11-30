@@ -1,0 +1,13 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Decomposição empírica na validação, 20 reajustes bootstrap do treino. Intervalo da variância por reamostragem dos 20 vetores de predição (condicional aos rótulos fixos).}\label{tab:bv}
+\begin{tabular}{lrrr}
+\toprule
+Modelo & Termo centrado & Variância [IC 95\%] & Brier médio \\
+\midrule
+árvore do RF & 0,1388 & 0,0242 [0,0242; 0,0269] & 0,1630 \\
+Random Forest & 0,1378 & 0,0011 [0,0011; 0,0013] & 0,1389 \\
+árvore rasa (comparador) & 0,1418 & 0,0016 [0,0014; 0,0019] & 0,1434 \\
+Gradient Boosting & 0,1372 & 0,0009 [0,0009; 0,0010] & 0,1381 \\
+\bottomrule
+\end{tabular}\end{table}

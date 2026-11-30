@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checked_at_utc": "2026-11-30T02:07:01.573139+00:00",
+  "overleaf_entries": 31,
+  "submission_entries": 214,
+  "pdf_pages": 16,
+  "checks": [
+    "Integridade ZIP e ausência de caminhos absolutos, caches, venv, Git, backups e intermediários.",
+    "Manifesto SHA-256 de 213 arquivos conferido integralmente.",
+    "PDF distribuído idêntico ao PDF revisado e incluído no projeto.",
+    "Overleaf compilado isoladamente: 16 páginas, texto idêntico, sem avisos ou dependência do repositório original.",
+    "Projeto extraído: uv sync --frozen --offline, sete testes, verify, final idempotente e proteção contra sobrescrita de all aprovados."
+  ],
+  "pytest_output": ".......                                                                  [100%]\n7 passed in 3.74s",
+  "scope": "Verifica os artefatos executados e sua portabilidade; não repete as buscas e todos os ajustes."
+}

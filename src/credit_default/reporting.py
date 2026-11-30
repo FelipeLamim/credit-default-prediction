@@ -54,7 +54,10 @@ def reliability(y,p,bins=10):
 
 
 def render(cfg):
+    plt.rcParams.update({'font.size':14,'axes.titlesize':14,'axes.labelsize':14,
+                         'xtick.labelsize':13,'ytick.labelsize':13,'legend.fontsize':12})
     GENERATED.mkdir(exist_ok=True);FIGURES_DIR.mkdir(exist_ok=True)
+    render_ensemble_assets()
     final=pd.read_csv(RESULTS_DIR/'final_metrics.csv').set_index('model')
     intervals=pd.read_csv(RESULTS_DIR/'test_intervals.csv').set_index('model')
     raw_intervals=pd.read_csv(RESULTS_DIR/'test_raw_intervals.csv').set_index('model')
@@ -99,7 +102,7 @@ def render(cfg):
     rows=[]
     for n in FAMILIES:
         subset=cal[cal.model==n].set_index('method');selected=frozen['models'][n]['method']
-        rows.append([LABELS[n]]+[num(subset.loc[m,'log_loss']) if m in subset.index else '---' for m in ['raw','sigmoid','isotonic']]+[METHODS[selected],num(subset.loc[selected,'brier'])])
+        rows.append([LABELS[n]]+[num(subset.loc[m,'log_loss'],4) if m in subset.index else '---' for m in ['raw','sigmoid','isotonic']]+[METHODS[selected],num(subset.loc[selected,'brier'],4)])
     table('calibration_table','Log loss na validação para seleção probabilística; Brier do procedimento escolhido. A SVM original produz margem.','tab:calibration',
           ['Modelo','Original','Sigmoidal','Isotônica','Escolhido','Brier'],rows,align='lrrrlr')
     rows=[]
@@ -149,17 +152,26 @@ def render(cfg):
         ax.set_xlabel(d.parameter.iloc[0]);ax.set_ylabel('AP');ax.set_title(LABELS[n]);ax.legend();ax.grid(alpha=.2)
     savefig(fig,'validation_curves')
     fig,axes=plt.subplots(1,2,figsize=(11,4))
-    bands=np.load(PREDICTIONS_DIR/'test_curve_bands.npz')
+    bands=dict(np.load(PREDICTIONS_DIR/'test_curve_bands.npz'))
+    # Bandas PR com a mesma convenção em degraus de AP, sem interpolação trapezoidal.
+    f=pd.read_csv(PREDICTIONS_DIR/f'{champ}_test.csv');rng=np.random.default_rng(cfg['seed']);samples=[]
+    y_fixed=f.y.to_numpy();p_fixed=f.probability.to_numpy()
+    for _ in range(cfg['execution']['bootstrap_intervals']):
+        idx=rng.integers(0,len(f),len(f));prec,rec,_=precision_recall_curve(y_fixed[idx],p_fixed[idx])
+        positions=np.minimum(np.searchsorted(rec[::-1],bands['grid'],side='left'),len(prec)-1)
+        samples.append(prec[::-1][positions])
+    bands['pr_low']=np.percentile(samples,2.5,axis=0);bands['pr_high']=np.percentile(samples,97.5,axis=0)
+    np.savez_compressed(PREDICTIONS_DIR/'test_curve_bands.npz',**bands)
     for n in ALL_MODELS:
         frame=pd.read_csv(PREDICTIONS_DIR/f'{n}_test.csv');y=frame.y.to_numpy();p=frame.probability.to_numpy()
         fpr,tpr,_=roc_curve(y,p);precision,recall,_=precision_recall_curve(y,p)
         axes[0].plot(fpr,tpr,label=LABELS[n],lw=1.5)
-        axes[1].plot(recall,precision,label=LABELS[n],lw=1.5)
+        axes[1].step(recall[::-1],precision[::-1],where='pre',label=LABELS[n],lw=1.5)
     axes[0].fill_between(bands['grid'],bands['roc_low'],bands['roc_high'],color='grey',alpha=.2,label='IC pontual do campeão')
     axes[1].fill_between(bands['grid'],bands['pr_low'],bands['pr_high'],color='grey',alpha=.2)
     axes[0].set(xlabel='Taxa de falsos positivos',ylabel='Revocação',title='ROC — teste')
     axes[1].set(xlabel='Revocação',ylabel='Precisão',title='Precisão–revocação — teste')
-    for ax in axes:ax.legend(fontsize=7);ax.set_xlim(0,1);ax.set_ylim(0,1);ax.grid(alpha=.2)
+    for ax in axes:ax.legend(fontsize=11);ax.set_xlim(0,1);ax.set_ylim(0,1);ax.grid(alpha=.2)
     savefig(fig,'test_roc_pr')
     # Curvas de calibração: dados agrupados exportados, intervalos Wilson descritivos.
     reliability_rows=[];fig,axes=plt.subplots(1,2,figsize=(10,4))
@@ -173,7 +185,7 @@ def render(cfg):
         f=pd.read_csv(PREDICTIONS_DIR/f'{n}_test.csv');r=reliability(f.y.to_numpy(),f.probability.to_numpy())
         r['model']=n;r['split']='test';r['method']=frozen['models'][n]['method'];reliability_rows.append(r)
         axes[1].plot(r.mean_probability,r.positive_fraction,'o-',label=LABELS[n])
-    for ax in axes:ax.plot([0,1],[0,1],'k--',alpha=.5);ax.set(xlabel='Probabilidade média',ylabel='Frequência observada',xlim=(0,1),ylim=(0,1));ax.legend(fontsize=8);ax.grid(alpha=.2)
+    for ax in axes:ax.plot([0,1],[0,1],'k--',alpha=.5);ax.set(xlabel='Probabilidade média',ylabel='Frequência observada',xlim=(0,1),ylim=(0,1));ax.legend(fontsize=11);ax.grid(alpha=.2)
     axes[0].set_title('Campeão — validação');axes[1].set_title('Procedimentos escolhidos — teste')
     savefig(fig,'calibration');pd.concat(reliability_rows).to_csv(RESULTS_DIR/'reliability_bins.csv',index=False)
     fig,axes=plt.subplots(1,3,figsize=(10,3))
@@ -197,3 +209,31 @@ def render(cfg):
     write_json(RESULTS_DIR/'report_assets.json',{'tables':{str(p.relative_to(PROJECT_ROOT)):digest(p) for p in GENERATED.glob('*.tex')},
                                              'figures':{str(p.relative_to(PROJECT_ROOT)):digest(p) for p in target.glob('*.png')}})
     print('Tabelas e figuras geradas a partir de resultados salvos.')
+
+
+def render_ensemble_assets():
+    for name in ['random_forest','gradient_boosting']:
+        fig,axes=plt.subplots(1,2,figsize=(10,4))
+        depth=pd.read_csv(RESULTS_DIR/f'{name}_max_depth.csv')
+        if name=='random_forest':
+            d=pd.read_csv(RESULTS_DIR/'random_forest_n_estimators.csv')
+            for k,label in [('train','treino'),('val','validação')]:axes[0].plot(d.n_estimators,d[k],'o-',label=label)
+            axes[0].set_xscale('log');axes[0].set_title('RF: número de árvores')
+        else:
+            d=pd.read_csv(RESULTS_DIR/'gradient_boosting_stages.csv')
+            for lr,group in d.groupby('learning_rate'):
+                line=axes[0].plot(group.n_estimators,group.val,label=f'η={lr}')[0]
+                axes[0].plot(group.n_estimators,group.train,'--',color=line.get_color(),alpha=.6)
+            axes[0].set_title('GB: etapas (tracejado = treino)')
+        axes[0].set(xlabel='Número de árvores / etapas',ylabel='AP');axes[0].legend()
+        for k,label in [('train','treino'),('val','validação')]:axes[1].plot(depth.max_depth,depth[k],'o-',label=label)
+        axes[1].set(xlabel='Profundidade máxima',ylabel='AP',title='RF: profundidade' if name=='random_forest' else 'GB: profundidade');axes[1].legend()
+        savefig(fig,name+'_sensitivity')
+        frame=pd.read_csv(RESULTS_DIR/f'{name}_pdp.csv');deciles=json.loads((RESULTS_DIR/f'{name}_pdp_deciles.json').read_text())
+        fig,axes=plt.subplots(1,2,figsize=(10,4))
+        for ax,(feature,d) in zip(axes,frame.groupby('feature',sort=False)):
+            ax.plot(d.value,d.partial_probability,'o-' if feature.startswith('PAY_') else '-')
+            ax.plot(deciles[feature],np.full(9,.02),'|',color='k',transform=ax.get_xaxis_transform(),markersize=8)
+            ax.set(xlabel=feature,ylabel='P(inadimplência) média')
+            ax.ticklabel_format(axis='x',style='sci',scilimits=(-3,4))
+        fig.suptitle(LABELS[name]+': dependência parcial');savefig(fig,name+'_pdp')

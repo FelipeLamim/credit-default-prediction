@@ -1,0 +1,5 @@
+{
+  "intercept": -0.24196370157661737,
+  "group_magnitude_definition": "training SD of each original variable contribution to the linear logit; dummy groups kept together",
+  "warning": "descriptive conditional association, not causal effects or fairness evidence; correlated variables share predictive information"
+}

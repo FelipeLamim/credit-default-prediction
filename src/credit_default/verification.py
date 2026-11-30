@@ -20,7 +20,10 @@ def verify(cfg):
     evaluation=json.loads((RESULTS_DIR/'final_evaluation.json').read_text())
     assert frozen['identity']==identity(cfg)==evaluation['identity']
     assert digest(RESULTS_DIR/'selection_frozen.json')==evaluation['selection_sha256']
-    for name,spec in frozen['models'].items():assert digest(PROJECT_ROOT/spec['model_file'])==spec['model_sha256']
+    for name,spec in frozen['models'].items():
+        assert digest(PROJECT_ROOT/spec['model_file'])==spec['model_sha256']
+        if 'ranking_model_file' in spec:
+            assert digest(PROJECT_ROOT/spec['ranking_model_file'])==spec['ranking_model_sha256']
     checks.append('frozen selection and model hashes unchanged after final evaluation')
     final=pd.read_csv(RESULTS_DIR/'final_metrics.csv').set_index('model')
     decisions=pd.read_csv(RESULTS_DIR/'final_decisions.csv')
@@ -37,6 +40,7 @@ def verify(cfg):
         assert digest(PREDICTIONS_DIR/f'{name}_test.csv')==evaluation['test_predictions_sha256'][name]
         model=load_model(name+'_final' if name in FAMILIES else name,cfg)
         np.testing.assert_allclose(model.predict_proba(X)[:,1],f.probability,rtol=1e-10,atol=1e-12)
+        assert np.isclose(average_precision_score(y,f.score),final.loc[name,'raw_average_precision'])
         calculated=evaluate(y,f.probability)
         for k,v in calculated.items():assert np.isclose(v,final.loc[name,k],rtol=1e-10,atol=1e-12),(name,k)
         for row in decisions[decisions.model==name].to_dict('records'):

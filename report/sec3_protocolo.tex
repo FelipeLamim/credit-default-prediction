@@ -1,4 +1,3 @@
-\clearpage
 \section{Protocolo experimental e validação estatística}
 \label{sec:protocolo}
 
@@ -13,7 +12,7 @@
 \begin{table}[H]\centering\small
 \caption{Espaços de busca. $\infty$ indica profundidade sem limite; sorteio sem reposição.}
 \label{tab:search}
-\begin{tabular}{p{2.0cm}p{13.7cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{13.7cm}}
 \toprule
 Modelo & Valores candidatos \\
 \midrule
@@ -29,6 +28,6 @@ Gradient Boosting & Etapas $\{100,200,300,500\}$; taxa $\{0{,}01;0{,}03;0{,}05;0
 
 \paragraph{Calibração e congelamento.} Para cada configuração escolhida, avaliamos probabilidades originais (quando existem), sigmoidal e isotônica. \texttt{CalibratedClassifierCV}, com três folds estratificados internos ao treino e \texttt{ensemble=False}, produz scores fora do fold para ajustar o calibrador e reajusta o pipeline base no treino completo. O pré-processamento é aprendido novamente em cada fold. Escolhemos o método probabilístico por menor log loss na validação; SVM não tem a opção de margem bruta como probabilidade. A família campeã é definida pela AP original de validação, e não pela AP do teste ou por custo após ajuste de limiar. Não há reajuste em treino mais validação. Um manifesto grava a escolha e os hashes dos modelos antes de abrir a avaliação final.
 
-\paragraph{Incerteza e limites de seleção.} Usamos 1\,000 reamostragens bootstrap de linhas, com intervalos percentis de 95\%. Nas comparações, os mesmos índices são usados para os dois modelos. O IC da diferença de AP responde a uma pergunta diferente da sobreposição de ICs separados. Os intervalos de teste condicionam-se aos modelos ajustados e à seleção realizada: não incluem toda a variabilidade de retreinamento, tuning ou mudança temporal. A suposição de linhas iid é aproximada; padrões repetidos e fatores compartilhados podem reduzir sua adequação. As comparações são exploratórias, sem correção por multiplicidade. A validação foi consultada muitas vezes, portanto seus resultados sofrem otimismo de seleção; um bootstrap das previsões não corrige isso.
+\paragraph{Incerteza e limites de seleção.} Usamos 1\,000 reamostragens bootstrap de linhas~\cite{efron1979}, com intervalos percentis de 95\%. Nas comparações, os mesmos índices são usados para os dois modelos. O IC da diferença de AP responde a uma pergunta diferente da sobreposição de ICs separados. Os intervalos de teste condicionam-se aos modelos ajustados e à seleção realizada: não incluem toda a variabilidade de retreinamento, tuning ou mudança temporal. A suposição de linhas iid é aproximada; padrões repetidos e fatores compartilhados podem reduzir sua adequação. As comparações são exploratórias, sem correção por multiplicidade. A validação foi consultada muitas vezes, portanto seus resultados sofrem otimismo de seleção; um bootstrap das previsões não corrige isso.
 
 \paragraph{Execução e rastreabilidade.} O ambiente usa Python 3.12 e dependências bloqueadas por \texttt{uv.lock}, verificadas por \texttt{uv sync --frozen}. Cada etapa registra configuração, sementes, checksum bruto, identidade das partições, código, versões e duração. Usamos CPU, com até quatro processos na busca dos modelos base, quatro threads no RF e uma thread nas bibliotecas numéricas internas. Os tempos comparáveis de ajuste final são medidos posteriormente, sequencialmente por família, com três ajustes; inferência recebe aquecimento e dez medições, em lote de 6\,000 e em uma linha. Tempo total de busca é reportado separadamente. Não pressupomos aceleração por GPU.

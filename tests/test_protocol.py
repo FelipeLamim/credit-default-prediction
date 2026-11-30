@@ -81,3 +81,27 @@ def test_balanced_search_budget_and_training_smoke():
         model=make_model(name,params,42)
         fit_checked(model,X.iloc[:100],y.iloc[:100])
         assert len(score(model,X.iloc[100:]))==20
+
+
+def test_internal_calibration_refits_preprocessing():
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.model_selection import StratifiedKFold
+    from sklearn.preprocessing import StandardScaler
+    means=[]
+    class RecordingScaler(StandardScaler):
+        def fit(self,X,y=None,sample_weight=None):
+            means.append(np.asarray(X).mean(axis=0))
+            return super().fit(X,y,sample_weight=sample_weight)
+    rng=np.random.default_rng(7)
+    X=pd.DataFrame(rng.normal(size=(90,23)),columns=FEATURES)
+    for c in ['SEX','EDUCATION','MARRIAGE','PAY_0','PAY_2','PAY_3','PAY_4','PAY_5','PAY_6']:X[c]=rng.integers(0,3,len(X))
+    y=pd.Series(np.tile([0,1],45))
+    model=make_model('logistic',{'C':1.,'l1_ratio':0.,'pay_categorical':True},42)
+    model.set_params(preprocess__numeric=RecordingScaler())
+    cv=StratifiedKFold(3,shuffle=True,random_state=42)
+    calibrated=CalibratedClassifierCV(model,method='sigmoid',cv=cv,ensemble=False).fit(X,y)
+    from credit_default.data import CONTINUOUS
+    expected=[X.iloc[tr][CONTINUOUS].mean().to_numpy() for tr,_ in cv.split(X,y)]+[X[CONTINUOUS].mean().to_numpy()]
+    assert len(means)==4
+    for exp in expected:assert any(np.allclose(exp,actual) for actual in means)
+    assert np.allclose(calibrated.predict_proba(X).sum(axis=1),1)

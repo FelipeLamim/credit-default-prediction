@@ -1,0 +1,14 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Log loss na validação para seleção probabilística; Brier do procedimento escolhido. A SVM original produz margem.}\label{tab:calibration}
+\begin{tabular}{lrrrlr}
+\toprule
+Modelo & Original & Sigmoidal & Isotônica & Escolhido & Brier \\
+\midrule
+Logística L1/L2 & 0,4459 & 0,4459 & 0,4452 & isotônica & 0,1404 \\
+CART & 0,4436 & 0,4476 & 0,4434 & isotônica & 0,1401 \\
+SVM RBF & --- & 0,4647 & 0,4764 & sigmoidal & 0,1457 \\
+Random Forest & 0,4356 & 0,4414 & 0,4358 & original & 0,1377 \\
+Gradient Boosting & 0,4351 & 0,4351 & 0,4346 & isotônica & 0,1372 \\
+\bottomrule
+\end{tabular}\end{table}

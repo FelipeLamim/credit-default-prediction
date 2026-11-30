@@ -37,7 +37,8 @@ def bootstrap_comparisons(y, predictions, cfg, split, champion=None):
             if name==champion:
                 fpr,tpr,_=roc_curve(yb,p);prec,rec,_=precision_recall_curve(yb,p)
                 roc_samples.append(np.interp(grid,fpr,tpr))
-                pr_samples.append(np.interp(grid,rec[::-1],prec[::-1]))
+                positions=np.minimum(np.searchsorted(rec[::-1],grid,side='left'),len(prec)-1)
+                pr_samples.append(prec[::-1][positions])
     intervals=[]
     for j,name in enumerate(names):
         row={'model':name}

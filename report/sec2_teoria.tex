@@ -1,4 +1,3 @@
-\clearpage
 \section{Formalismo teórico e premissas dos modelos}
 \label{sec:teoria}
 
@@ -34,7 +33,7 @@ O Random Forest~\cite{breiman2001} combina árvores de classificação ajustadas
 \end{equation}
 A expressão descreve variância de predição, não erro de AP. Aumentar $B$ reduz a componente Monte Carlo da média, sem garantir melhoria monótona de toda métrica finita. O viés depende da distribuição das árvores aleatorizadas, que pode diferir do de uma CART isolada. Reduzir \texttt{max\_features} pode diminuir correlação e também enfraquecer árvores; profundidade e folhas continuam relevantes.
 
-O Gradient Boosting~\cite{friedman2001,friedman2002} ajusta $F_M(x)=F_0+\eta\sum_{m=1}^M h_m(x)$ e $p(x)=\sigma(F_M(x))$, minimizando a perda binomial $L(y,F)=\log(1+e^F)-yF$. A derivada negativa é $y-p$, de modo que árvores de \emph{regressão} aproximam pseudo-resíduos; os valores terminais são atualizados segundo a perda. No estimador utilizado, as divisões usam \texttt{friedman\_mse}, não Gini. A profundidade limita a ordem de interação, $\eta$ encolhe cada passo, e \texttt{subsample}<1$ introduz aleatorização.
+O Gradient Boosting~\cite{friedman2001,friedman2002} ajusta $F_M(x)=F_0+\eta\sum_{m=1}^M h_m(x)$ e $p(x)=\sigma(F_M(x))$, minimizando a perda binomial $L(y,F)=\log(1+e^F)-yF$. A derivada negativa é $y-p$, de modo que árvores de \emph{regressão} aproximam pseudo-resíduos; os valores terminais são atualizados segundo a perda. No estimador utilizado, as divisões usam \texttt{friedman\_mse}, não Gini. A profundidade limita a ordem de interação, $\eta$ encolhe cada passo, e \texttt{subsample}$<1$ introduz aleatorização.
 
 O boosting pode diminuir erro de aproximação ao enriquecer a função aditiva, mas também muda variância e pode ajustar ruído. A relação entre taxa, número de etapas e profundidade precisa de validação. Minimizar log loss fornece incentivo probabilístico, sem garantir calibração finita quando há regularização, erro de especificação ou mudança distributiva.
 

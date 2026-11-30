@@ -1,0 +1,16 @@
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Teste: AP do score original (critério de escolha da família) e AP das probabilidades após seleção de calibração. IC 95\% de AP original por bootstrap fixo (1\,000); demais métricas usam probabilidades escolhidas.}\label{tab:final}
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & AP original [IC 95\%] & AP prob. & AUC & Brier & Log loss \\
+\midrule
+Majoritária & 0,221 [0,211; 0,232] & 0,221 & 0,500 & 0,221 & 7,972 \\
+Logística ingênua & 0,515 [0,488; 0,546] & 0,515 & 0,726 & 0,144 & 0,464 \\
+Logística L1/L2 & 0,558 [0,531; 0,586] & 0,541 & 0,776 & 0,134 & 0,430 \\
+CART & 0,513 [0,487; 0,540] & 0,509 & 0,768 & 0,136 & 0,435 \\
+SVM RBF & 0,540 [0,513; 0,568] & 0,540 & 0,765 & 0,141 & 0,453 \\
+Random Forest & 0,568 [0,541; 0,594] & 0,568 & 0,784 & 0,133 & 0,425 \\
+Gradient Boosting & 0,571 [0,543; 0,597] & 0,548 & 0,788 & 0,132 & 0,423 \\
+\bottomrule
+\end{tabular}\end{table}

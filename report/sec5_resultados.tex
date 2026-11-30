@@ -1,48 +1,85 @@
 \section{Resultados, calibração, decisão e interpretabilidade}
 \label{sec:resultados}
 
-\pendente{tabela de todos os modelos no teste (usado uma única vez), curvas ROC e precisão--revocação com IC; diagrama de confiabilidade e calibração a posteriori; custo esperado no limiar de Bayes $t^\ast = 1/6$ contra $t = 0{,}5$.}
+\subsection{Avaliação final dos procedimentos congelados}
+A família escolhida na validação foi Gradient Boosting. Sua configuração original fornece o score de ranking; a calibração isotônica escolhida fornece probabilidades para decisões. Avaliamos ambos sem modificar a seleção pelo teste. Essa distinção importa porque uma transformação isotônica não estritamente crescente cria empates: a ordenação mais fina do score original pode ser perdida. A Tabela~\ref{tab:final} apresenta as duas AP, sem usar a melhora em uma dimensão para ocultar perda em outra.
 
-\subsection{Interpretabilidade dos ensembles}
-\label{sec:interp}
+\input{generated/final_table}
 
-A importância por impureza (MDI) soma a redução de Gini de cada atributo nas divisões, no treino. A importância por permutação (MDA) mede a queda média de AP na validação quando a coluna é embaralhada (10 repetições), ou seja, a dependência fora da amostra (Tabela~\ref{tab:imp}).
+O score original do GB obteve AP 0,571 [0,543; 0,597], contra 0,568 do RF e 0,558 da logística regularizada. A diferença pareada GB--RF foi 0,0028 [\(-0{,}0063\); 0,0118], e GB--logística, 0,0131 [0,0032; 0,0228]. A primeira não permite afirmar superioridade nem equivalência; a segunda é positiva neste bootstrap condicional, sem correção de multiplicidade. Para probabilidades finais, o GB tem AP \ChampionTestAP\ [\ChampionAPLow; \ChampionAPHigh], e o RF passa a apresentar maior AP. A Tabela~\ref{tab:paired} explicita esse efeito, sem trocar retrospectivamente o campeão.
 
-\begin{table}[H]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Seleção de atributos: MDI (treino), MDA (queda de AP na validação) e posições nos dois rankings (MDI / MDA).}
-\label{tab:imp}
-\begin{tabular}{lcccccc}
-\toprule
- & \multicolumn{3}{c}{Random Forest} & \multicolumn{3}{c}{Gradient Boosting} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-Atributo & MDI & MDA & Posições & MDI & MDA & Posições \\
-\midrule
-\texttt{PAY\_0} & 0,293 & 0,162 & 1 / 1 & 0,584 & 0,165 & 1 / 1 \\
-\texttt{LIMIT\_BAL} & 0,041 & 0,007 & 5 / 4 & 0,031 & 0,012 & 5 / 2 \\
-\texttt{BILL\_AMT1} & 0,033 & 0,008 & 8 / 3 & 0,033 & 0,011 & 4 / 3 \\
-\texttt{PAY\_2} & 0,122 & 0,022 & 2 / 2 & 0,067 & 0,006 & 2 / 8 \\
-\texttt{PAY\_3} & 0,068 & 0,006 & 3 / 5 & 0,037 & 0,006 & 3 / 7 \\
-\texttt{BILL\_AMT2--6} (soma) & 0,119 & 0,001 & 12--18 / 16--23 & 0,047 & 0,005 & 15--21 / 18--23 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{generated/paired_table}
 
-\texttt{PAY\_0}, o atraso do mês mais recente, domina nos dois critérios e nos dois modelos: permutá-lo derruba a AP em cerca de 0,16. As divergências são as esperadas. As faturas \texttt{BILL\_AMT2--6} somam 0,119 de MDI no RF, quase o mesmo que \texttt{PAY\_2}, mas têm MDA praticamente nula; isso combina o viés da MDI a favor de atributos contínuos com muitos pontos de corte~\cite{strobl2007} e a redundância com \texttt{BILL\_AMT1} (correlação de até 0,95), que só a permutação em grupo separaria. Já os atrasos anteriores \texttt{PAY\_2--3} têm MDI alta e MDA baixa, sobretudo no GB, porque estão correlacionados com \texttt{PAY\_0}: embaralhar um deles deixa a informação nos demais, ou seja, são redundantes, não irrelevantes. Abaixo da segunda posição, as MDA (0,003 a 0,012, com desvios de 0,001 a 0,004) não distinguem as posições de 3 a 12. Atributos demográficos têm importância próxima de zero.
+A linha majoritária preserva o estimador original, que atribui $p=0$ a todos; sua log loss elevada penaliza confiança extrema errada, não serve como referência probabilística razoável. Como comparação adicional salva, a probabilidade constante igual à prevalência de treino obteve Brier 0,1723 e log loss 0,5284 no teste. Os modelos ajustados melhoram esses valores. A AP da constante é 0,221; sua área PR trapezoidal é 0,611 devido à interpolação dos extremos da curva, ilustrando por que não se deve chamar essas duas quantidades de mesma métrica.
 
-\begin{figure}[H]
-\centering
-\figura{gradient_boosting_pdp.png}{0.75\linewidth}
-\caption{Dependência parcial do GB (probabilidade média de inadimplência) para os dois atributos de maior MDA; \texttt{LIMIT\_BAL} e \texttt{BILL\_AMT1} estão praticamente empatados ($0{,}0120 \pm 0{,}0032$ e $0{,}0115 \pm 0{,}0035$). Marcas no eixo: decis da validação.}
+\begin{figure}[H]\centering
+\figura{test_roc_pr.png}{\linewidth}
+\caption{ROC e precisão--revocação em degraus no teste, usando as probabilidades dos procedimentos escolhidos. Faixa cinza: IC pontual de 95\% do GB por bootstrap; não é banda simultânea. AP original, antes dos empates da calibração, aparece separadamente na tabela.}
+\label{fig:rocpr}
+\end{figure}
+
+Como sensibilidade descritiva, excluímos somente do cálculo 13 linhas de teste cujos preditores coincidem com alguma linha do treino. A AP das probabilidades do GB passou de 0,54802 a 0,54808; em nenhum procedimento a mudança absoluta chegou a 0,001. Isso sugere pequeno efeito direto desses padrões sobre esta métrica, mas não prova ausência de dependência nem valida o split para outros períodos. Nenhum modelo foi reajustado ou escolhido com esse diagnóstico.
+
+\subsection{Calibração e qualidade probabilística}
+\input{generated/calibration_table}
+
+A isotônica foi escolhida para logística, CART e GB; a SVM selecionou sigmoidal, e o RF manteve suas probabilidades originais. Na validação, a isotônica do GB reduziu a log loss de 0,43509 para 0,43456 e Brier de 0,13731 para 0,13721: ganhos pequenos, que não bastam para declarar calibração perfeita. Sua AP caiu de 0,54244 para 0,52126. A sigmoidal preservou o ranking, mas não reduziu a log loss. Na SVM, a isotônica teve menor Brier que a sigmoidal e maior log loss; o critério previamente definido escolheu a segunda, mostrando que as métricas probabilísticas também podem discordar.
+
+\begin{figure}[H]\centering
+\figura{calibration.png}{\linewidth}
+\caption{Diagramas de confiabilidade em até dez grupos de quantis, agregando empates. À esquerda, GB original e escolhido na validação; à direita, procedimentos congelados no teste. A diagonal indica concordância ideal. Contagens e intervalos Wilson por grupo estão em \texttt{reliability\_bins.csv}.}
+\label{fig:calibration}
+\end{figure}
+
+No teste, GB obteve Brier \ChampionTestBrier\ e log loss 0,42345, contra 0,13301 e 0,42526 do RF. O diagrama mostra concordância aproximada em parte da faixa, com desvios; a inspeção é dependente do agrupamento e limitada nas regiões raras. Brier e log loss são regras próprias que combinam calibração e resolução, não medidas puras de calibração~\cite{calibrationdocs}. Nem um bom diagrama médio nem uma pequena melhora global garantem probabilidades corretas em todos os subgrupos.
+
+\subsection{Decisões sob custos assimétricos}
+Para um cliente com probabilidade $p$, o risco de prever inadimplência é $R(1\mid x)=C_{FP}(1-p)$, e o de não sinalizar é $R(0\mid x)=C_{FN}p$. Escolher 1 quando o primeiro é menor ou igual ao segundo dá
+\begin{equation}
+p\ge\frac{C_{FP}}{C_{FP}+C_{FN}}=\frac16.
+\end{equation}
+Essa regra exige que probabilidades, custos e população sejam adequados ao contexto. Os valores 5 e 1 são hipótese didática, não custos estimados de um emissor. O custo médio observado é $(5FN+FP)/n$; não se maximiza F1 para resolver essa função de perda.
+
+\input{generated/cost_table}
+
+Para o GB, $t=0{,}5$ produz 839 FN e 222 FP, custo \ChampionHalfCost; com $t=1/6$, há 352 FN e 1\,473 FP, custo \ChampionBayesCost, redução relativa de aproximadamente 26,8\%. A revocação sobe de \ChampionHalfRecall\ para \ChampionBayesRecall, ao preço de mais falsos alertas. O IC pareado da diferença de custo é [\(-0{,}236\); \(-0{,}161\)]. A acurácia cai de 0,823 para 0,696: isso é compatível com menor risco sob perdas assimétricas e ilustra o conflito entre os objetivos.
+
+\begin{figure}[H]\centering
+\figura{confusion_matrices.png}{0.94\linewidth}
+\caption{GB no teste: limiar 0,5, regra de Bayes 1/6 e limiar empírico fixado na validação (da esquerda para a direita). Linhas: classe real; colunas: predição.}
+\label{fig:confusion}
+\end{figure}
+
+O limiar empírico $t=0{,}1541$, selecionado por custo mínimo na validação e desempate pela proximidade de 1/6, obteve custo 0,552 no teste, acima dos 0,539 de Bayes. Não o reajustamos. Com probabilidades isotônicas em degraus, mudanças pequenas no corte podem deslocar muitos clientes: nesse corte há 259 FN e 2\,016 FP. A seleção empírica tem incerteza e pode sobreajustar a validação. Como referências, sinalizar todos custa 0,779 e não sinalizar ninguém custa 1,106 no teste. O modelo probabilístico reduz ambos sob esta matriz de perdas; não se avalia aqui efeito real de uma intervenção.
+
+\subsection{Importância, dependência parcial e coeficientes}
+A MDI soma reduções ponderadas da impureza de treino: Gini nas árvores classificadoras do RF e critério de erro quadrático de Friedman nas árvores regressoras do GB. A MDA embaralha uma variável original na validação e mede queda de AP, em dez repetições. Os desvios entre permutações quantificam aleatorização do embaralhamento, não toda incerteza amostral. Para interpretar estrutura interna, usamos os ensembles originais; a transformação isotônica é uma camada probabilística posterior.
+
+\input{generated/importance_table}
+
+\texttt{PAY\_0} domina os dois ensembles: MDI 0,293/0,584 e MDA 0,162/0,165 em RF/GB. Na logística, permutá-lo reduz AP em 0,195. Essa concordância destaca o histórico mais recente como informação preditiva, sem mostrar causalidade. Faturas correlacionadas podem substituir informação umas das outras; importância individual pequena não significa irrelevância. A MDI tende a favorecer variáveis com muitos pontos de corte~\cite{strobl2007}. MDA pequena de atributos demográficos tampouco demonstra ausência de discriminação: outras variáveis podem servir como proxies, e não realizamos auditoria de justiça.
+
+\begin{figure}[H]\centering
+\figura{gradient_boosting_pdp.png}{0.83\linewidth}
+\caption{PDP do GB original para as duas maiores MDA: \texttt{PAY\_0} e \texttt{LIMIT\_BAL}. Média de probabilidades ao substituir cada coluna no conjunto de validação; marcas indicam decis. Não representa intervenção causal.}
 \label{fig:pdp}
 \end{figure}
 
-A dependência parcial do GB (Figura~\ref{fig:pdp}) mostra um \textbf{degrau} em \texttt{PAY\_0}: cerca de 0,18 entre $-2$ e $0$, 0,23 com 1 mês de atraso e 0,58 com 2 meses, com uma leve queda nos códigos raros a partir de 5 (65 clientes na base). \texttt{LIMIT\_BAL} tem efeito \textbf{decrescente com saturação}, de 0,28 para limites baixos a 0,19 a partir de cerca de 300 mil NT\$. No RF, os dois atributos de maior MDA são \texttt{PAY\_0} e \texttt{PAY\_2}, com o mesmo degrau (0,18 para 0,56 e 0,21 para 0,33). Como a dependência parcial supõe independência entre atributos, combinações irreais de atrasos (por exemplo, \texttt{PAY\_0} $= 8$ com \texttt{PAY\_2} $= -2$) entram na média.
+O PDP de \texttt{PAY\_0} mostra degrau entre os códigos 1 e 2, e o limite de crédito apresenta queda com saturação. A definição é $\hat f_S(x_S)=n^{-1}\sum_i\hat f(x_S,x_{i,-S})$~\cite{inspectiondocs}. Ela existe sem independência estatística, mas pode consultar combinações pouco plausíveis quando atributos estão correlacionados; não é a mesma quantidade que $E[\hat f(X)\mid X_S=x_S]$. Códigos de atraso raros têm suporte fraco, portanto oscilações nas caudas não justificam uma regra monotônica universal.
 
-Um termo linear em \texttt{PAY\_0} impõe o mesmo efeito por unidade de código, subestimando o salto entre 1 e 2 meses; junto com o GB aditivo ($d = 1$), isso indica que a desvantagem da logística ingênua está na forma funcional dos efeitos principais.
+\begin{figure}[H]\centering
+\figura{logistic_coefficients.png}{0.94\linewidth}
+\caption{Logística regularizada original. À esquerda, desvio padrão no treino da contribuição ao logit de cada variável (indicadores agrupados). À direita, contraste de cada categoria de \texttt{PAY\_0} com a categoria $-1$.}
+\label{fig:coef}
+\end{figure}
 
-\pendente{contraste com os coeficientes $\hat\beta$ da logística regularizada e efeito da codificação por categoria dos \texttt{PAY\_*}.}
+Agrupamos todos os indicadores de uma variável para comparar sua contribuição $g_j(X_j)$, usando $\operatorname{sd}_{treino}[g_j(X_j)]$; não somamos módulos de coeficientes de grupos com tamanhos distintos. Para variáveis numéricas, um coeficiente corresponde a uma unidade de desvio de treino; para categorias, reportamos contrastes entre níveis, pois o encoder mantém todos os indicadores. Em \texttt{PAY\_0}, os contrastes dos códigos 1 e 2 relativos a $-1$ são 0,296 e 1,497 no logit, reproduzindo uma quebra que um único coeficiente numérico não representaria.
 
-\paragraph{Trade-offs.} Os ensembles são baratos: o RF treina em 0,2\,s (24 núcleos) e o GB em 6,7\,s, e ambos predizem 6\,000 clientes em cerca de 0,01\,s (em lote). O custo real é a interpretabilidade: em crédito, a decisão precisa ser justificável, e centenas de árvores não dão um coeficiente por atributo. MDA e dependência parcial mitigam isso ao mostrar que o modelo usa comportamento de pagamento, com efeitos aproximadamente monotônicos, e não atributos demográficos. Se o ganho sobre a logística ajustada for pequeno, ela é a escolha mais defensável; se for substancial, o GB raso é um meio-termo, com interações de baixa ordem e a mesma verossimilhança.
+\texttt{LIMIT\_BAL} também se destaca na logística. Já \texttt{BILL\_AMT1} tem contribuição linear pequena (desvio 0,0036) e MDA logística aproximadamente zero, enquanto sua MDA no GB é 0,0115. Não se conclui automaticamente que a diferença vem de interações: não linearidades univariadas, regularização e correlação também podem produzir a discrepância. Interpretamos os coeficientes como associações condicionais penalizadas, sem IC inferencial ou efeito causal.
+
+\subsection{Custo computacional e compromisso prático}
+\input{generated/timing_table}
+
+A máquina usada tem CPU Intel Core Ultra 9 185H, 22 processadores lógicos e aproximadamente 15,4 GiB de memória disponíveis ao WSL. O RF foi limitado a quatro threads. As buscas dos modelos base utilizaram quatro processos; busca total não equivale ao tempo do melhor ajuste nem mede somente treinamento, pois inclui pontuação e coordenação. A calibração acrescenta ajustes internos e sua duração consta separadamente em \texttt{calibration\_validation.csv}.
+
+A SVM tem inferência em lote substancialmente mais lenta neste experimento, sem vantagem de AP. Logística oferece inspeção mais direta e ajuste barato; seus 90 coeficientes expandidos ainda requerem interpretação cuidadosa. O GB oferece o melhor score de validação, com efeitos não lineares e bom compromisso probabilístico, mas demanda explicações posteriores. O ganho de ranking sobre a logística no teste é moderado, e o limiar por custo produz uma mudança operacional maior que pequenas diferenças entre ensembles. Não se recomenda implantação apenas com esses resultados históricos.

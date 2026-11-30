@@ -1,0 +1,20 @@
+{
+  "selection_sha256": "9ff7b7431248b0a03d8d8b968177e201ac77aef3d7bf7ce74f54c5686115fe79",
+  "identity": {
+    "data_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+    "splits_sha256": "234fbfc153d61e7cfb26e25f8cda4099abbb76939308fc1318aa0af62449d60f",
+    "config_sha256": "deccfeb0033bee8e361fbed19602f889ce82dbfe8d68c5aa1f280d6d08c0777d",
+    "lock_sha256": "7c4caef4a8a643552268d330ee7045570f301f66d290d4651f9a61e3f3cd8cec"
+  },
+  "bootstrap_rounds": 1000,
+  "uncertainty_scope": "paired iid row bootstrap of fixed predictions; conditional on selected fitted procedure; no retraining/selection uncertainty; no multiplicity correction",
+  "test_predictions_sha256": {
+    "majority": "4400047066788af0a14d467eaa89c3b820be2604917b44bdca8bb426d5bd797f",
+    "logistic_naive": "fd0349a6a2135beff279263b02965b518fdf44437639d854f855622423a353d9",
+    "logistic": "ed9bc101008b320276a81d4c56f854ba6112d939f02acb4ef13d5f6e8e569152",
+    "cart": "cb1e3d26bbfa438e91846e8533f9a1f79fb205e1627c04e77c79d8f00763473e",
+    "svm": "7c34d795dce610362eb57ee19f5ebde7da33bcbbdb8109ebbd1df1c1b52c7f1d",
+    "random_forest": "0eb24982b3fa0103f63fa7141bf2d3243421fb69aa209dd85d25e5e9927c16cd",
+    "gradient_boosting": "e78d63fbba44dabbcfa88c052acbea18e4955feaa0581311364940bf293c765d"
+  }
+}

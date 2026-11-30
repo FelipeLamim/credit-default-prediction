@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "checksum, split bounds/uniqueness/coverage/disjointness and sizes",
+    "frozen selection and model hashes unchanged after final evaluation",
+    "all five searches contain 20 candidates and selected AP matches saved validation predictions",
+    "all stored test predictions equal persisted models and reproduce metrics/confusion matrices/costs",
+    "bootstrap refit predictions, sample counts and Brier identity",
+    "legacy and instructor gates, learning/validation/calibration/timing/interpretation outputs present",
+    "generated report assets match hashes; no unfinished report markers"
+  ],
+  "identity": {
+    "data_sha256": "30c6be3abd8dcfd3e6096c828bad8c2f011238620f5369220bd60cfc82700933",
+    "splits_sha256": "234fbfc153d61e7cfb26e25f8cda4099abbb76939308fc1318aa0af62449d60f",
+    "config_sha256": "deccfeb0033bee8e361fbed19602f889ce82dbfe8d68c5aa1f280d6d08c0777d",
+    "lock_sha256": "7c4caef4a8a643552268d330ee7045570f301f66d290d4651f9a61e3f3cd8cec"
+  }
+}
