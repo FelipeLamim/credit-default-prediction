@@ -70,7 +70,7 @@ uv run pytest -q
 - `results/predictions/`: índices, rótulos, scores, probabilidades e vetores bootstrap.
 - `results/provenance/`: registros históricos de execução, versões, hashes, CPU e horários; os caminhos históricos de relatório refletem a organização daquela execução.
 - `figures/`: figuras reproduzíveis a partir dos resultados salvos.
-- `references/instructor/`: página, notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
+- `references/provided_materials/`: notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
 - `docs/protocolo_congelado.md`: registro das decisões metodológicas e do protocolo experimental.
 
 Os modelos ajustados estão incluídos para permitir a verificação dos resultados sem repetir o treinamento. Sua utilização requer as versões de dependências especificadas em `uv.lock`.

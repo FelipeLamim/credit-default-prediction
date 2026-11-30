@@ -44,7 +44,7 @@ def run_audit(cfg):
 
 
 def run_instructor_gate(cfg):
-    path = PROJECT_ROOT / 'references/instructor/projeto_apoio_gate_sanidade.ipynb'
+    path = PROJECT_ROOT / 'references/provided_materials/projeto_apoio_gate_sanidade.ipynb'
     notebook = json.loads(path.read_text())
     # Células inspecionadas, mantidas intactas como referência; não executa o exemplo cancer.
     namespace = {}
