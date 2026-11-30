@@ -2,7 +2,7 @@
 
 Felipe Santos — RA 247087; Felipe Capovilla — RA 174411.
 
-Repositório de código, configuração, dados atribuídos, modelos ajustados, resultados executados e documentação técnica. `feat/capovilla` foi integrada ao `main` preservando commits e autoria. O relatório é entregue separadamente; nenhuma etapa publica ou envia arquivos.
+Repositório de código, configuração, dados atribuídos, modelos ajustados, resultados executados e documentação técnica.
 
 ## Ambiente e verificação da execução entregue
 
@@ -71,23 +71,9 @@ uv run pytest -q
 - `results/provenance/`: registros históricos de execução, versões, hashes, CPU e horários; os caminhos históricos de relatório refletem a organização daquela execução.
 - `figures/`: figuras reproduzíveis a partir dos resultados salvos.
 - `references/instructor/`: página, notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
-- `docs/integration_changes.md`: alterações técnicas e impacto; `docs/assignment_checklist.md`: requisitos e evidências.
+- `docs/protocolo_congelado.md`: registro das decisões metodológicas e do protocolo experimental.
 
-Os modelos somam cerca de 4,4 MiB e sua persistência é intencional. PDFs, fontes acadêmicas completas, exports Overleaf, arquivos de entrega, ambientes, caches e backups ficam fora da versão atual do Git. Os commits históricos permanecem intactos.
-
-## Relatório local e montagem da submissão
-
-O enunciado exige PDF e código reprodutível, sem exigir que PDF/fontes LaTeX residam no Git. A fonte local autoritativa é `../entregaveis/Trabalho_Supervisionado_Final/`. Ela também é o export Overleaf atualizado; não há outra cópia ativa dentro do repositório. Consulte [docs/relatorio_local.md](docs/relatorio_local.md) para compilação, revisão e montagem.
-
-```bash
-uv run python src/main.py render --report-source ../entregaveis/Trabalho_Supervisionado_Final
-uv run python src/main.py verify --report-source ../entregaveis/Trabalho_Supervisionado_Final
-latexmk -pdf -interaction=nonstopmode -halt-on-error -cd ../entregaveis/Trabalho_Supervisionado_Final/main.tex
-python3 scripts/package.py --report-source ../entregaveis/Trabalho_Supervisionado_Final --output ../entregaveis
-python3 scripts/verify_packages.py --output ../entregaveis
-```
-
-Os últimos comandos requerem a fonte externa e ferramentas TeX de sistema. O empacotador exige um registro de inspeção visual em `../entregaveis/pdf_review.json` correspondente ao PDF/fontes. O verificador dos ZIPs usa cache `uv --offline`, recompila Overleaf isoladamente e testa o código extraído sem relatório. O pacote completo reúne `credit-default-prediction/`, `relatorio/`, PDF e manifesto SHA-256, em diretórios separados.
+Os modelos ajustados estão incluídos para permitir a verificação dos resultados sem repetir o treinamento. Sua utilização requer as versões de dependências especificadas em `uv.lock`.
 
 ## Limitações e assistência
 
