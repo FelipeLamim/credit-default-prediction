@@ -36,7 +36,7 @@ A execução entregue já contém teste final. Etapas que alterariam os modelos 
 python3 scripts/reproduce.py --destination ../reproducao_supervisionado
 ```
 
-O destino deve ser novo. O script copia somente insumos computacionais e executa ambiente, testes, desenvolvimento, avaliação final explícita, geração de tabelas/figuras e verificação. Não depende de relatório privado nem compila LaTeX. Usa CPU, até quatro processos de busca, RF com quatro threads, bibliotecas numéricas internas limitadas a uma thread e cache SVM de 512 MB por ajuste. O tempo varia conforme a máquina; não pressupõe GPU.
+O destino deve ser novo. O script copia somente insumos computacionais e executa ambiente, testes, desenvolvimento, avaliação final explícita, geração de tabelas/figuras e verificação. Não requer compilação LaTeX. Usa CPU, até quatro processos de busca, RF com quatro threads, bibliotecas numéricas internas limitadas a uma thread e cache SVM de 512 MB por ajuste. O tempo varia conforme a máquina; não pressupõe GPU.
 
 Para executar as etapas individualmente:
 
@@ -68,7 +68,7 @@ uv run pytest -q
 - `models/`: estimadores/calibradores, necessários para verificar a execução sem novas buscas; os arquivos dependem das versões do lock.
 - `results/`: buscas, curvas, calibração, tempos, métricas finais, decisões, intervalos e tabelas LaTeX geradas.
 - `results/predictions/`: índices, rótulos, scores, probabilidades e vetores bootstrap.
-- `results/provenance/`: registros históricos de execução, versões, hashes, CPU e horários; os caminhos históricos de relatório refletem a organização daquela execução.
+- `results/provenance/`: registros históricos de execução, versões, hashes, CPU e horários.
 - `figures/`: figuras reproduzíveis a partir dos resultados salvos.
 - `references/provided_materials/`: notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
 - `docs/protocolo_congelado.md`: registro das decisões metodológicas e do protocolo experimental.
