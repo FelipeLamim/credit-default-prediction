@@ -24,9 +24,9 @@ UCI Default of Credit Card Clients: 30.000 linhas, 23 atributos, ID excluído, i
 
 AP é a métrica primária, distinta de PR-AUC trapezoidal. Logística L1/L2, CART, SVM RBF, Random Forest e Gradient Boosting: 20 configurações por família. Logística/SVM comparam dez configurações pareadas entre PAY numérico e categórico; nominais são one-hot nas bases. Ensembles mantêm a representação original, cuja limitação está documentada.
 
-Pré-processamento e modelos são ajustados apenas no treino; a calibração usa três folds internos com pipelines reajustados em cada fold. A validação escolhe o procedimento probabilístico por log loss e a família pela AP do score original. São mantidas duas saídas: score original para ranking e probabilidade final para avaliação probabilística e decisões. A isotônica pode criar empates e alterar AP. Custos hipotéticos FN=5, FP=1; limiares 0,5, Bayes 1/6 e empírico selecionado na validação. O campeão permanece congelado.
+Ajustamos o pré-processamento e os modelos apenas no treino; a calibração usa três folds internos com pipelines reajustados em cada fold. A validação escolhe o procedimento probabilístico por log loss e a família pela AP do score original. Mantemos duas saídas: score original para ranking e probabilidade final para avaliação probabilística e decisões. A isotônica pode criar empates e alterar AP. Custos hipotéticos FN=5, FP=1; limiares 0,5, Bayes 1/6 e empírico selecionado na validação. O campeão permanece congelado.
 
-O gate oficial foi executado com sua função original nas 18.000 linhas de treino: cinco folds e F1 ponderado. Ele e o gate anterior passaram; o anterior usa validação fixa e F1 positivo, portanto não são protocolos numericamente equivalentes.
+Executamos o gate oficial com sua função original nas 18.000 linhas de treino: cinco folds e F1 ponderado. Ele e o gate anterior passaram; o anterior usa validação fixa e F1 positivo, portanto não são protocolos numericamente equivalentes.
 
 ## Reprodução integral em uma pasta nova
 
@@ -73,12 +73,12 @@ uv run pytest -q
 - `references/provided_materials/`: notebook oficial e exemplo de dependências, identificados como referências. O exemplo não substitui o ambiente do projeto.
 - `docs/protocolo_congelado.md`: registro das decisões metodológicas e do protocolo experimental.
 
-Os modelos ajustados estão incluídos para permitir a verificação dos resultados sem repetir o treinamento. Sua utilização requer as versões de dependências especificadas em `uv.lock`.
+Incluímos os modelos ajustados para permitir a verificação dos resultados sem repetir o treinamento. Sua utilização requer as versões de dependências especificadas em `uv.lock`.
 
 ## Limitações e assistência
 
-A hipótese inicial não previa qual ensemble teria o maior ganho; sua cronologia em relação a todos os experimentos não foi confirmada. Isso não demonstra que tenha sido formulada depois. A hipótese prospectiva de representação PAY, informada pelos resultados anteriores, permanece registrada sem alteração em `docs/protocolo_congelado.md`.
+Nossa hipótese inicial prevê maior AP de validação do Gradient Boosting que do Random Forest, por redução do erro de aproximação. Explicitamos essa hipótese na revisão do relatório de 05/12/2026; nossos arquivos não comprovam registro anterior dessa formulação. O documento `docs/protocolo_congelado.md` preserva o registro da execução de 29/11/2026 e a hipótese de representação PAY: sua observação sobre a ausência de previsão comparativa refere-se ao texto disponível naquela etapa. Na validação, a diferença pontual favorece GB, mas o intervalo pareado inclui zero; a comparação é inconclusiva quanto à superioridade.
 
 Padrões repetidos, emissor único e janela histórica limitam independência e generalização temporal. Intervalos de previsões fixas não cobrem toda seleção/retreinamento nem corrigem multiplicidade. A decomposição Brier não identifica ruído de Bayes ou viés populacional. Importâncias e coeficientes não demonstram causalidade, justiça ou adequação operacional. Avisos de depreciação do SVC em scikit-learn 1.9.1 não são falhas de convergência; o lock fixa o comportamento executado.
 
-As ferramentas de IA Generativa Claude Code (Anthropic) e Codex (OpenAI) foram utilizadas apenas como apoio ao desenvolvimento e à revisão do trabalho, incluindo esclarecimento de dúvidas, discussão de alternativas e verificação de código e do texto em LaTeX. A responsabilidade pelo conteúdo e pela interpretação dos resultados é dos autores.
+Usamos as ferramentas de IA Generativa Claude Code (Anthropic) e Codex (OpenAI) apenas como apoio ao desenvolvimento e à revisão do trabalho, incluindo esclarecimento de dúvidas, discussão de alternativas e verificação de código e do texto em LaTeX. A responsabilidade pelo conteúdo e pela interpretação dos resultados é nossa.
